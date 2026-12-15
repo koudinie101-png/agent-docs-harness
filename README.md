@@ -137,9 +137,9 @@ The harness bundles and automatically deploys 12 canonical AI agent skills into 
 
 | Slash Command / Skill | Mode / Category | Purpose & Guardrails |
 | :--- | :--- | :--- |
-| **`/kb-plan`** | 🟡 Mode 1 (RFC) | Conceptual discussion, trade-off analysis, user confirmation. Ranks Icebox by value impact **and evidence status** (`🔬`/`🧪`/`⏸`), emits a non-blocking Evidence Nudge (A/B/C) for unvalidated items, and records `research_basis` provenance in the plan. Read-only planning; guides user with clear options and next steps. |
-| **`/kb-task`** | 🟠 Mode 2 (Spec) | Detailed file and symbol contracts (`[NEW]`/`[MODIFY]`/`[DELETE]` with nested `Class.method()`, no line numbers), DoD, verification plan. Read-only specification; focuses on contracts before implementation. |
-| **`/kb-implement`** | 🟢 Mode 3 (Code) | Strict execution of ONE task spec (TASK-XXX) or defect fix (BUG-XXX via TDD), locating code by symbol names rather than line numbers, verification, auto-completion, and Stop & Yield Control. |
+| **`/kb-plan`** | 🟡 Mode 1 (RFC) | Conceptual discussion, Right-Sizing track (`micro`/`standard`/`deep` & `KB-020` guard), Icebox ranking by value **and evidence status** (`🔬`/`🧪`/`⏸`), non-blocking Evidence Nudge (A/B/C), and `research_basis` provenance. Read-only planning. |
+| **`/kb-task`** | 🟠 Mode 2 (Spec) | Right-Sizing `track` (`micro`/`standard`/`deep`), Spec Quality Checklist, mandatory `[NEEDS CLARIFICATION]` markers instead of guessing (`KB-016`), nested symbol contracts (`Class.method()`, ADR-0029), DoD & verification plan. Read-only. |
+| **`/kb-implement`** | 🟢 Mode 3 (Code) | Strict execution of ONE task spec (with blocking `KB-016` clarification preflight) or defect fix (BUG-XXX via TDD), symbol-level editing, verification, auto-completion, and Stop & Yield Control. |
 | **`/kb-complete`** | 🟢 Mode 3 (DoD) | Updates spec to `done` (or bug to `fixed`), moves Kanban card (with date), checks Roadmap, appends Devlog, verifies with `kb_lint.py`, and derives the next step from artifact state: `/kb-implement` only when the next spec exists, otherwise `/kb-task`. |
 | **`/kb-release`** | 🚀 Release Mgmt | Pre-flight checks, build hook execution to `dist/`, SHA-256 calculation, `RELEASE-vX.Y.Z.md` notes, defect release targeting, blocker validation, Roadmap sync, Dual-Mode publishing (GitHub / Local-Only). |
 | **`/kb-bug`** | 🐞 Mode 2B (Triage) | Isolated defect logging, root cause analysis (RCA), release targeting & blocker triage. Read-only analysis; enforces Stop & Yield Control. |
@@ -175,7 +175,7 @@ The harness bundles and automatically deploys 12 canonical AI agent skills into 
   python3 scripts/kb_lint.py --path docs --format sarif > kb.sarif  # SARIF 2.1.0 with fixes objects
   python3 scripts/kb_lint.py --version                     # rule-set version: kb_lint 1
   ```
-  Every finding carries a stable rule id (`KB-001`…`KB-015`), a severity (`error`/`warning`), the owning file, and an optional `fixable: true` indicator. `text` output stays byte-identical for humans and exit codes (`0`/`1`) are identical in all formats; SARIF deliberately omits `region.startLine` (`DEBT-004`).
+  Every finding carries a stable rule id (`KB-001`…`KB-020`; `KB-017`–`KB-019` are reserved in the registry for Phase 33 and not yet active), a severity (`error`/`warning`), the owning file, and an optional `fixable: true` indicator. Active Wave 2 gates include `KB-016` (`[NEEDS CLARIFICATION]` markers outside code/comments in `Specs/`/`Bugs/`: `ERROR` + exit 1 on `in-progress`/`done`/`fixed`, `WARN` on `planned`/`draft`/`proposed`/missing status, ignored on `cancelled`/`rejected`) and `KB-020` (non-blocking `WARN` when deep-risk tags `architecture`/`security`/`migration`/`public-api` lack `parent_plan` on tasks or `research_basis`/`basis_note` on plans with `phase >= 24`). `text` output stays byte-identical for humans and exit codes (`0`/`1`) are identical in all formats; SARIF deliberately omits `region.startLine` (`DEBT-004`).
 * **Release Manager (`scripts/kb_release.py`):** Inspects `dist/` directory, computes streaming SHA-256 checksums, extracts phase tasks/bugs/ADRs from knowledge base, and writes canonical release notes:
   ```bash
   python3 scripts/kb_release.py --version v1.0.0 --phase 1
@@ -210,6 +210,10 @@ Depending on your preference, the installer configures:
   * *Each adapter links directly to `AGENTS.md` as SSOT, specifies stack verification commands (`Build`, `Test`, `Lint`), and enforces core Read-Only & TDD invariants without double prompt injection.*
 * **Single-Source Rule Corpus (`rules/AGENTS_CORE.md`):** agent rules and all adapters are rendered from one hand-edited corpus ([ADR-0030](docs/03_Decisions_ADR/ADR-0030-single-source-rule-compiler.md)); a new rule is one edit instead of three, and generated artifacts are pinned by golden tests.
 * **Plain-Language Contract:** every answer is written for a non-developer — outcome first, unavoidable terms glossed in a few plain words (or dropped), errors translated as cause -> consequence -> fix, with deep detail kept optional.
+
+### 🛡️ Right-Sizing Matrix & Spec Quality Gate ([ADR-0037](docs/03_Decisions_ADR/ADR-0037-wave-2-quality-and-evidence-standard.md))
+* **Right-Sizing (`track: micro | standard | deep`):** Three calibrated tracks eliminate over-engineering on micro fixes (`micro` via `--fast`), streamline regular work (`standard`), and guard high-risk changes (`deep`: tags `architecture`, `security`, `migration`, `public-api`) via non-blocking `KB-020` (`WARN` if deep tasks lack `parent_plan` or deep plans `phase >= 24` lack `research_basis`/`basis_note`).
+* **Spec Quality Gate (`KB-016`):** Built-in `TEMPLATE_TASK.md` Spec Quality Checklist and Zero Speculation rule: open questions are marked explicitly as `[NEEDS CLARIFICATION: <question>]` (`WARN` in `planned`/`draft`/`proposed`/missing status, blocking `ERROR` + exit 1 in `in-progress`/`done`/`fixed`, ignored in `cancelled`/`rejected`; `/kb-implement` triggers Stop & Yield until resolved).
 
 ---
 

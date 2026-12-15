@@ -1,7 +1,7 @@
 ---
 id: TASK-119
 title: "Сборка монолита install.py, E2E тесты доставки и актуализация Living Spec"
-status: in-progress
+status: done
 type: task
 phase: 32
 track: standard
@@ -33,7 +33,7 @@ kanban: "[[../../Kanban|Канбан-доска]]"
 
 # 🛠️ Спецификация: TASK-119 — Сборка монолита install.py, E2E тесты доставки и актуализация Living Spec
 
-> **ID:** TASK-119 | **Статус:** В работе (In Progress) | **Фаза:** 32 | **Трек:** Standard  
+> **ID:** TASK-119 | **Статус:** Выполнено (Done) | **Фаза:** 32 | **Трек:** Standard  
 > **План:** [[../../Plans/PLAN-029-right-sizing-and-spec-quality-gate|PLAN-029: Right-Sizing процесса и Spec Quality Gate]] | **Канбан:** [[../../Kanban|Канбан-доска]]  
 > **Нормативная база:** [[../../../03_Decisions_ADR/ADR-0037-wave-2-quality-and-evidence-standard|ADR-0037]] | **Исследование:** [[../../../04_Research/RESEARCH-031-wave-2-quality-and-evidence-architecture|RESEARCH-031]]  
 > **Зависимости:** [[TASK-116-right-sizing-matrix-and-kb020|TASK-116]], [[TASK-117-spec-quality-gate-and-kb016|TASK-117]], [[TASK-118-skills-behavior-and-rules-corpus|TASK-118]]
@@ -135,7 +135,7 @@ kanban: "[[../../Kanban|Канбан-доска]]"
 **KB-016 (Spec Quality Guard):**
 - Сканируются `docs/02_Tasks/Specs/**/*.md` и `docs/02_Tasks/Bugs/**/*.md`, кроме файлов `TEMPLATE_*`.
 - Маркер `[NEEDS CLARIFICATION...]` ищется в теле файла (frontmatter маскируется) вне inline-кода, блоков кода в тройных обратных кавычках и HTML-комментариев.
-- Для `status: in-progress`, `done`, `fixed` маркер даёт ERROR и Exit code 1.
+- Для `status: done`, `done`, `fixed` маркер даёт ERROR и Exit code 1.
 - Для `status: planned`, а также `draft`, `proposed` и отсутствующего статуса маркер даёт WARN.
 - Для `status: cancelled` и `rejected` файл не проверяется.
 - ERROR правила `KB-016` блокирует `/kb-implement` и завершение задачи.
@@ -197,38 +197,38 @@ kanban: "[[../../Kanban|Канбан-доска]]"
 
 ## 4. План верификации (Verification Plan)
 
-- [ ] **Сборка монолита:**
+- [x] **Сборка монолита:**
   ```bash
   python scripts/build_installer.py
   ```
   *Ожидаемый результат:* Exit code 0; `install.py` и `dist/install.py` идентичны; размер `<= 210000` байт; все встроенные копии, включая `TEMPLATE_ONBOARDING`, свежие (побайтово равны исходникам репозитория).
-- [ ] **Тесты инсталлятора:**
+- [x] **Тесты инсталлятора:**
   ```bash
   python -m unittest tests/test_installer.py
   ```
   *Ожидаемый результат:* 100% pass, включая `test_16` (после пересборки) и `test_40`.
-- [ ] **Паритет шаблонов:**
+- [x] **Паритет шаблонов:**
   ```bash
   python -m unittest tests/test_template_parity.py
   ```
   *Ожидаемый результат:* pass.
-- [ ] **Согласованность правил и golden-фикстуры:**
+- [x] **Согласованность правил и golden-фикстуры:**
   ```bash
   python -m unittest tests/test_rules_consistency.py
   python -m unittest tests/test_rules_golden.py
   ```
   *Ожидаемый результат:* pass.
-- [ ] **Проверка генерации правил:**
+- [x] **Проверка генерации правил:**
   ```bash
   python scripts/gen_rules.py --check
   ```
   *Ожидаемый результат:* Exit code 0.
-- [ ] **Модульные тесты линтера:**
+- [x] **Модульные тесты линтера:**
   ```bash
   python -m unittest tests/test_kb_lint.py
   ```
   *Ожидаемый результат:* pass.
-- [ ] **Аудит базы знаний:**
+- [x] **Аудит базы знаний:**
   ```bash
   python scripts/kb_lint.py --path docs
   ```
@@ -240,13 +240,13 @@ kanban: "[[../../Kanban|Канбан-доска]]"
 
 ## 5. Критерии готовности (DoD)
 
-- [ ] Монолит `install.py` и `dist/install.py` пересобраны, байт-в-байт идентичны, размер `<= 210000` байт, все встроенные исходники свежие.
-- [ ] `tests/test_installer.py` дополнен E2E-тестом `TestAgentDocsHarness.test_40_right_sizing_and_spec_quality_delivery` (установка, работа установленного линтера `KB-016`/`KB-020`, обновление `--update`) и все тесты инсталлятора проходят.
-- [ ] Комментарий бюджета в `test_16` актуализирован, пороги не изменены.
-- [ ] Суммарный размер скиллов после установки `<= 33000` байт; лимиты `test_16` не повышены; `test_16` проходит после пересборки.
-- [ ] Шаблон онбординга в обеих копиях обновлён, паритет подтверждён, новый проект получает раздел в `docs/Onboarding.md`; лимиты 5000/35000 соблюдены.
-- [ ] Формулировки `KB-020` в `rules/AGENTS_CORE.md`, сгенерированных адаптерах, `SPEC.md`, `README.md`, `docs/Onboarding.md` и шаблоне онбординга соответствуют каноническому контракту; `gen_rules --check` проходит.
-- [ ] E2E-тест находится в `TestAgentDocsHarness`, проверяет `KB-016`, обе ветки `KB-020`, онбординг нового проекта и восстановление шаблонов при `--update`.
-- [ ] `SPEC.md` и `README.md` синхронизированы с фактическим контрактом Фазы 32 (Living Spec Invariant).
-- [ ] Все команды Плана верификации выполнены с Exit code 0.
-- [ ] Статус задачи обновлён в ТЗ (`Выполнено`), Канбане (`Done`) и Дорожной карте (`[x]`); запись добавлена в `docs/Devlog.md`.
+- [x] Монолит `install.py` и `dist/install.py` пересобраны, байт-в-байт идентичны, размер `<= 210000` байт, все встроенные исходники свежие.
+- [x] `tests/test_installer.py` дополнен E2E-тестом `TestAgentDocsHarness.test_40_right_sizing_and_spec_quality_delivery` (установка, работа установленного линтера `KB-016`/`KB-020`, обновление `--update`) и все тесты инсталлятора проходят.
+- [x] Комментарий бюджета в `test_16` актуализирован, пороги не изменены.
+- [x] Суммарный размер скиллов после установки `<= 33000` байт; лимиты `test_16` не повышены; `test_16` проходит после пересборки.
+- [x] Шаблон онбординга в обеих копиях обновлён, паритет подтверждён, новый проект получает раздел в `docs/Onboarding.md`; лимиты 5000/35000 соблюдены.
+- [x] Формулировки `KB-020` в `rules/AGENTS_CORE.md`, сгенерированных адаптерах, `SPEC.md`, `README.md`, `docs/Onboarding.md` и шаблоне онбординга соответствуют каноническому контракту; `gen_rules --check` проходит.
+- [x] E2E-тест находится в `TestAgentDocsHarness`, проверяет `KB-016`, обе ветки `KB-020`, онбординг нового проекта и восстановление шаблонов при `--update`.
+- [x] `SPEC.md` и `README.md` синхронизированы с фактическим контрактом Фазы 32 (Living Spec Invariant).
+- [x] Все команды Плана верификации выполнены с Exit code 0.
+- [x] Статус задачи обновлён в ТЗ (`Выполнено`), Канбане (`Done`) и Дорожной карте (`[x]`); запись добавлена в `docs/Devlog.md`.

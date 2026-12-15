@@ -4,7 +4,7 @@ title: Журнал разработки (Devlog)
 status: active
 type: devlog
 created: 2026-09-30
-updated: 2026-11-20
+updated: 2026-12-15
 tags:
   - devlog
   - journal
@@ -15,6 +15,22 @@ tags:
 
 > **Теги:** #devlog #journal #agent-docs-harness  
 > **Родительская заметка:** [[00_Index|00_Index]]  
+
+### [2026-12-15] — TASK-119: Сборка монолита install.py, E2E тесты доставки и актуализация Living Spec (Завершение Фазы 32)
+- **Что сделано:**
+  - Реализована спецификация [[02_Tasks/Specs/32_RightSizing/TASK-119-bundle-e2e-and-living-spec|TASK-119]], завершающая Фазу 32 (**Right-Sizing процесса и Spec Quality Gate**, Волна 2, P1).
+  - Редакционно сокращены формулировки скиллов Фазы 32 (`/kb-plan`, `/kb-task`, `/kb-implement`) без изменения поведения и с сохранением всех маркерных контрактов тестов: сумма 12 скиллов снижена с `33283` до `29661` байт (лимит `33000` не повышался).
+  - Канонические контракты `KB-016` и `KB-020` приведены к единому формату в `rules/AGENTS_CORE.md` (блоки `RIGHT-SIZING` и `SPEC-QUALITY`), `docs/Onboarding.md`, `TEMPLATE_ONBOARDING.md` (`docs/00_Templates/` и `templates/`, паритет 100%, размер `4903` байт при лимите `5000`), сгенерированных `AGENTS.md`, 6 IDE-адаптерах и 24 golden-фикстурах `tests/fixtures/rules/`.
+  - Актуализирована Living Spec: в `SPEC.md` и `README.md` описаны активные контракты `KB-016`/`KB-020`, статус зарезервированных правил `KB-017`–`KB-019` (Фаза 33), матрица Right-Sizing и обновлённые скиллы; в `SPEC.md` добавлена запись о Фазе 32.
+  - Пересобран монолитный бандл `install.py` и зеркальный `dist/install.py` (`199360` байт, `194.7 KB <= 210000` байт; побайтовая свежесть всех встроенных исходников подтверждена).
+  - В `tests/test_installer.py` добавлен сквозной E2E-тест `TestAgentDocsHarness.test_40_right_sizing_and_spec_quality_delivery` (проверка чистой установки, онбординга, `KB-016`, обеих веток `KB-020` и обновления `--update`), актуализирован комментарий бюджета в `test_16`.
+- **Проверка:**
+  - `python scripts/build_installer.py`: Exit code 0 (`199360` байт, `install.py == dist/install.py`).
+  - `python -m unittest discover -s tests -q`: 247 тестов пройдено (100% OK), включая `test_16`, `test_37`, `test_40`, `test_template_parity`, `test_rules_consistency`, `test_rules_golden`, `test_kb_lint`.
+  - `python scripts/gen_rules.py --check`: Exit code 0.
+  - `python scripts/kb_lint.py --path docs`: 291 файл, 2896 ссылок проверено, 0 ошибок.
+- **Рекомендуемый следующий шаг (Ожидает команды пользователя):**
+  - Все задачи Фазы 32 выполнены. Можно инициировать выпуск релиза (`/kb-release`) либо перейти к планированию следующей фазы (`/kb-plan`).
 
 ### [2026-11-20] — TASK-118: Поведение скиллов, онбординг и корпус правил rules/AGENTS_CORE.md
 - **Что сделано:**

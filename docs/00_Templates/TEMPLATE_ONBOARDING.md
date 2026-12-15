@@ -38,6 +38,10 @@ tags:
 | **🐞 Режим 2B: Триаж бага** | `/kb-bug` | **READ-ONLY (Без кода)** | `BUG-XXX.md`, Stop & Yield |
 | **🟢 Режим 3: Код** | `/kb-implement` | Строго по ТЗ / TDD | Код, тесты, автозакрытие (`kb-complete`) |
 
+### Матрица Right-Sizing и Spec Quality Gate
+* **Треки (`track`):** `micro` ($\le 30$ LOC, $\le 2$ файлов, `/kb-task --fast`); `standard` (обычный цикл); `deep` (`architecture`, `security`, `migration`, `public-api`). `KB-020` (`WARN`): deep-задаче нужен `parent_plan`, deep-плану (`phase >= 24`) — `research_basis` или `basis_note`.
+* **Качество ТЗ (`KB-016`):** запрещено угадывать детали — ставьте `[NEEDS CLARIFICATION: <вопрос>]` (`planned`/`draft` — `WARN`, `in-progress`/`done`/`fixed` — `ERROR`; `cancelled`/`rejected` игнорируются).
+
 ---
 
 ## 3. Справочник команд

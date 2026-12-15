@@ -10,13 +10,13 @@ kanban-plugin: basic
 
 ## 📥 Бэклог (Backlog)
 
-- [ ] [[Plans/PLAN-029-right-sizing-and-spec-quality-gate|План: Фаза 32 — Right-Sizing процесса и Spec Quality Gate (P1)]] (2026-11-19) #plan #phase32 #wave-2 #right-sizing #spec-quality #quality-gates
-
 ## ⏳ В работе (In Progress)
 
-- [ ] [[Specs/32_RightSizing/TASK-119-bundle-e2e-and-living-spec|TASK-119]]: Сборка монолита `install.py`, E2E тесты доставки и актуализация Living Spec (2026-12-15) #task #phase32 #installer #e2e #living-spec #tests
-
 ## ✅ Готово (Done)
+
+- [x] [[Plans/PLAN-029-right-sizing-and-spec-quality-gate|План: Фаза 32 — Right-Sizing процесса и Spec Quality Gate (P1)]] (2026-12-15) #plan #phase32 #wave-2 #right-sizing #spec-quality #quality-gates
+
+- [x] [[Specs/32_RightSizing/TASK-119-bundle-e2e-and-living-spec|TASK-119]]: Сборка монолита `install.py`, E2E тесты доставки и актуализация Living Spec (2026-12-15) #task #phase32 #installer #e2e #living-spec #tests
 
 - [x] [[Specs/32_RightSizing/TASK-118-skills-behavior-and-rules-corpus|TASK-118]]: Поведение скиллов, онбординг и корпус правил rules/AGENTS_CORE.md (2026-11-20) #task #phase32 #skills #onboarding #rules #right-sizing #spec-quality
 

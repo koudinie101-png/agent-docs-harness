@@ -1071,7 +1071,7 @@ class TestAgentDocsHarness(unittest.TestCase):
             # Installer size check (budget <= 210 KB with 16 templates, 12 skills, 4 standalone scripts including kb_state.py,
             # memory patterns, UI harness, tech debt registry & engineering gates, Phase 21 tech-debt lifecycle, Phase 23 memory integrity
             # audit, Phase 25 symbolic scope, Phase 27 machine-readable lint contract, Phase 29 PLAIN-LANGUAGE rule,
-            # Phase 30 task dependency graph, user-centric release template & deterministic navigation engine).
+            # Phase 30 task dependency graph & navigation engine, Phase 32 right-sizing tracks, spec quality gate KB-016 & deep-risk guard KB-020).
             installer_size = (REPO_ROOT / "install.py").stat().st_size
             self.assertLessEqual(installer_size, 210000, f"install.py exceeded budget: {installer_size} bytes (budget <= 210 KB)")
 
@@ -3010,6 +3010,180 @@ class TestAgentDocsHarness(unittest.TestCase):
             )
             self.assertEqual(res_update.returncode, 0, f"install.py --update failed:\n{res_update.stdout}\n{res_update.stderr}")
             self.assertTrue(kb_lint_path.is_file())
+
+    def test_40_right_sizing_and_spec_quality_delivery(self):
+        """TASK-119: E2E verification of Right-Sizing (KB-020) and Spec Quality Gate (KB-016) install and update."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            target = Path(tmp_dir) / "RightSizingApp"
+            target.mkdir()
+
+            install.install_harness(
+                target_dir=target,
+                project_name="RightSizingApp",
+                stack_key="python",
+                agent_choice="all",
+                git_choice="none",
+                force=True,
+            )
+
+            templates_dir = target / "docs" / "00_Templates"
+            skills_dir = target / ".agents" / "skills"
+            kb_lint_path = target / "scripts" / "kb_lint.py"
+
+            # 1. Templates carry track field and Spec Quality Checklist
+            task_tpl = (templates_dir / "TEMPLATE_TASK.md").read_text(encoding="utf-8")
+            plan_tpl = (templates_dir / "TEMPLATE_PLAN.md").read_text(encoding="utf-8")
+            micro_tpl = (templates_dir / "TEMPLATE_TASK_MICRO.md").read_text(encoding="utf-8")
+            self.assertIn("track: standard", task_tpl)
+            self.assertIn("Чек-лист качества ТЗ", task_tpl)
+            self.assertIn("[NEEDS CLARIFICATION:", task_tpl)
+            self.assertIn("track: standard", plan_tpl)
+            self.assertIn("track: micro", micro_tpl)
+
+            # 2. Generated AGENTS.md contains Right-Sizing Matrix & Spec Quality Gate
+            agents_text = (target / "AGENTS.md").read_text(encoding="utf-8")
+            self.assertIn("Right-Sizing Matrix", agents_text)
+            self.assertIn("Spec Quality Gate", agents_text)
+
+            # 3. Deployed skills carry Right-Sizing & KB-016 guardrails
+            kb_plan = (skills_dir / "kb-plan" / "SKILL.md").read_text(encoding="utf-8")
+            kb_task = (skills_dir / "kb-task" / "SKILL.md").read_text(encoding="utf-8")
+            kb_impl = (skills_dir / "kb-implement" / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("Right-Sizing", kb_plan)
+            self.assertIn("track", kb_plan)
+            self.assertIn("track", kb_task)
+            self.assertIn("NEEDS CLARIFICATION", kb_task)
+            self.assertIn("KB-016", kb_impl)
+
+            # 4. New project docs/Onboarding.md generated from TEMPLATE_ONBOARDING.md
+            onboarding_text = (target / "docs" / "Onboarding.md").read_text(encoding="utf-8")
+            self.assertIn("Right-Sizing", onboarding_text)
+            self.assertIn("NEEDS CLARIFICATION", onboarding_text)
+
+            # 5. Deployed kb_lint enforces KB-016 and KB-020
+            specs_dir = target / "docs" / "02_Tasks" / "Specs"
+            plans_dir = target / "docs" / "02_Tasks" / "Plans"
+            specs_dir.mkdir(parents=True, exist_ok=True)
+            plans_dir.mkdir(parents=True, exist_ok=True)
+
+            # 5a. KB-016 blocking error for done task with unresolved clarification marker
+            bad_spec = specs_dir / "TASK-901-open-question.md"
+            bad_spec.write_text(
+                "---\n"
+                "id: TASK-901\n"
+                "title: Open question\n"
+                "status: done\n"
+                "type: task\n"
+                "phase: 1\n"
+                "depends_on: []\n"
+                "---\n"
+                "# Spec\n"
+                "- Auth mode: [NEEDS CLARIFICATION: OAuth or JWT?]\n",
+                encoding="utf-8",
+            )
+            res_kb016 = subprocess.run(
+                [sys.executable, str(kb_lint_path), "--path", "docs", "--format", "json"],
+                cwd=str(target),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(res_kb016.returncode, 1)
+            data_016 = json.loads(res_kb016.stdout)
+            self.assertTrue(any(e["rule_id"] == "KB-016" for e in data_016.get("errors", [])))
+            bad_spec.unlink()
+
+            # 5b. KB-020 warnings for both task without parent_plan and plan without research_basis
+            deep_task = specs_dir / "TASK-902-deep-task.md"
+            deep_task.write_text(
+                "---\n"
+                "id: TASK-902\n"
+                "title: Deep task\n"
+                "status: planned\n"
+                "type: task\n"
+                "phase: 32\n"
+                "parent_plan: none\n"
+                "created: 2026-12-15\n"
+                "depends_on: []\n"
+                "tags:\n"
+                "  - security\n"
+                "---\n"
+                "# Deep task\n",
+                encoding="utf-8",
+            )
+            deep_plan = plans_dir / "PLAN-901-deep-plan.md"
+            deep_plan.write_text(
+                "---\n"
+                "id: PLAN-901\n"
+                "title: Deep plan\n"
+                "status: proposed\n"
+                "type: plan\n"
+                "phase: 24\n"
+                "tags:\n"
+                "  - architecture\n"
+                "---\n"
+                "# Deep plan\n",
+                encoding="utf-8",
+            )
+            res_kb020 = subprocess.run(
+                [sys.executable, str(kb_lint_path), "--path", "docs", "--format", "json"],
+                cwd=str(target),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(res_kb020.returncode, 0, f"KB-020 must be non-blocking:\n{res_kb020.stdout}\n{res_kb020.stderr}")
+            data_020 = json.loads(res_kb020.stdout)
+            kb020_files = [w["file"] for w in data_020.get("warnings", []) if w["rule_id"] == "KB-020"]
+            self.assertTrue(any("TASK-902-deep-task.md" in f for f in kb020_files), f"Expected KB-020 on deep task, got: {kb020_files}")
+            self.assertTrue(any("PLAN-901-deep-plan.md" in f for f in kb020_files), f"Expected KB-020 on deep plan, got: {kb020_files}")
+
+            # 5c. Plan with research_basis: none and populated basis_note clears KB-020
+            deep_task.unlink()
+            deep_plan.write_text(
+                "---\n"
+                "id: PLAN-901\n"
+                "title: Deep plan\n"
+                "status: proposed\n"
+                "type: plan\n"
+                "phase: 24\n"
+                "research_basis: none\n"
+                "basis_note: \"Low-risk schema extension verified against existing module\"\n"
+                "tags:\n"
+                "  - architecture\n"
+                "---\n"
+                "# Deep plan\n",
+                encoding="utf-8",
+            )
+            res_clean = subprocess.run(
+                [sys.executable, str(kb_lint_path), "--path", "docs", "--format", "json"],
+                cwd=str(target),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(res_clean.returncode, 0)
+            data_clean = json.loads(res_clean.stdout)
+            self.assertFalse(any(w["rule_id"] == "KB-020" for w in data_clean.get("warnings", [])))
+            deep_plan.unlink()
+
+            # 6. Scenario 2: --update restores templates, skills, and TEMPLATE_ONBOARDING
+            (templates_dir / "TEMPLATE_TASK.md").unlink()
+            (skills_dir / "kb-task" / "SKILL.md").write_text("Legacy kb-task", encoding="utf-8")
+            (templates_dir / "TEMPLATE_ONBOARDING.md").write_text("Legacy onboarding", encoding="utf-8")
+
+            res_upd = subprocess.run(
+                [sys.executable, str(REPO_ROOT / "install.py"), "--update", "--target-dir", str(target)],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(res_upd.returncode, 0, f"install.py --update failed:\n{res_upd.stdout}\n{res_upd.stderr}")
+            self.assertIn("track: standard", (templates_dir / "TEMPLATE_TASK.md").read_text(encoding="utf-8"))
+            self.assertIn("NEEDS CLARIFICATION", (skills_dir / "kb-task" / "SKILL.md").read_text(encoding="utf-8"))
+            updated_onb_tpl = (templates_dir / "TEMPLATE_ONBOARDING.md").read_text(encoding="utf-8")
+            self.assertIn("Right-Sizing", updated_onb_tpl)
+            self.assertIn("Spec Quality Gate", updated_onb_tpl)
 
 
 if __name__ == "__main__":

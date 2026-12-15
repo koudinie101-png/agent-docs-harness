@@ -5,33 +5,30 @@ description: "Mode 1: Conceptual analysis, RFC, and PLAN-XXX creation. Prohibits
 
 # /kb-plan — Mode 1: Planning / RFC
 
-Use when the user runs `/kb-plan <name>`, plans a feature, or discusses architecture.
+Use on `/kb-plan <name>`, feature planning, or architecture design.
 
 ## 🚨 Constraints
-* **READ-ONLY:** Modifying or creating project code files is STRICTLY PROHIBITED.
-* **Constructive Partner:** Challenge suboptimal ideas, highlight platform flaws, and offer 1–2 idiomatic alternatives.
+* **READ-ONLY:** Modifying/creating code is STRICTLY PROHIBITED.
+* **Constructive Partner:** Critique flaws and offer 1–2 alternatives.
 
 ## Procedure
 1. **Source Discovery & Intent Routing:**
-   - **Spec Genesis Check (Zero-State Guard):** If `SPEC.md` is missing or has `status: discovery`, issue a Soft Nudge: suggest running `/kb-research <topic>` (Mode 0) to validate the architectural stack and crystallize `SPEC.md` (`status: active`) before deep planning, or confirm to proceed directly.
-   - **Explicit Idea:** If specified (`/kb-plan <idea>`), check feasibility maturity & Right-Sizing track:
-     - *Track Micro (Fast-Track Nudge):* If proposal is a trivial micro-change (≤ 30 LOC, 1–2 files, typo, parameter, config), issue a Soft Nudge: suggest running `/kb-task --fast <description>` directly, bypassing RFC planning.
-     - *Track Deep (Deep-Risk Guard, KB-020):* If proposal carries deep-risk tags (`architecture`, `security`, `migration`, `public-api`) or introduces new external dependencies (violating ADR-0001), suggest running `/kb-research <idea>` (Mode 0) first to validate trade-offs and record ADR. If user confirms direct planning, ensure `research_basis` (or `basis_note`) is populated to satisfy `KB-020`.
-     - *Track Standard:* Default path for regular features and refactorings across 2–5 files. Proceed with standard Mode 1 planning.
-   - **No Argument (`/kb-plan`):** Inspect Icebox in `docs/02_Tasks/Roadmap.md`. Rank candidates by value impact AND **Evidence Status** (linked `RESEARCH-XXX`/`ADR-XXXX`), 1-line rationale each, then a top recommendation. Derive the badge from links (never hand-edit `Roadmap.md`): `🔬` validated, `🧪` hypothesis (no links), `⏸` parked (explicit "future"/"after Phase N" marker).
-   - *Evidence Nudge (once per session, only for a `🧪` top recommendation):* offer **(A)** narrow `/kb-research <topic>`, **(B)** plan with "Research Basis & Unvalidated Assumptions", **(C)** plan now. Recommend **A** for irreversible decisions (new deps per ADR-0001, public contracts, data formats, migrations, security), **B** otherwise. The user's choice is absolute.
-   - **TechDebt Check:** Read `docs/02_Tasks/TechDebt.md` to surface existing `DEBT-XXX` rows relevant to the planned work.
-2. **Clarify & Challenge:** Identify requirements, edge cases, trade-offs. Critique flawed approaches.
-3. **Draft Plan:** Break down into potential tasks, affected modules, and risks.
-4. **User Approval (Mandatory):** Executive summary in chat; obtain explicit confirmation before writing files.
+   - **Zero-State Guard:** If `SPEC.md` is missing or `status: discovery`, issue a Soft Nudge to run `/kb-research` (Mode 0) first or confirm proceeding.
+   - **Explicit Idea:** Classify Right-Sizing `track`:
+     - *Track Micro:* If ≤ 30 LOC and 1–2 files (typo, config), Soft Nudge to run `/kb-task --fast` directly.
+     - *Track Deep (`KB-020` Pre-flight Nudge):* If tags include `architecture`, `security`, `migration`, `public-api`, or new external deps (ADR-0001), suggest `/kb-research <idea>` first. On direct planning, populate `research_basis` (or `basis_note` if `none`) to satisfy `KB-020`.
+     - *Track Standard:* Default path for multi-file features/refactorings.
+   - **No Argument (`/kb-plan`):** Rank Icebox (`docs/02_Tasks/Roadmap.md`) by value AND **Evidence Status** (`🔬` validated via `RESEARCH`/`ADR`, `🧪` hypothesis, `⏸` parked; never hand-edit badges), 1-line rationale each, and a top pick.
+   - *Evidence Nudge (once/session for `🧪` top pick):* offer **(A)** narrow `/kb-research <topic>`, **(B)** plan with "Research Basis & Unvalidated Assumptions", **(C)** plan now (recommend **A** for irreversible changes, **B** otherwise).
+   - **TechDebt Check:** Read `docs/02_Tasks/TechDebt.md` for relevant `DEBT-XXX`.
+2. **Clarify & Challenge:** Review requirements, edge cases, and risks.
+3. **Draft Plan:** Break down tasks, modules, and risks.
+4. **User Approval (Mandatory):** Present summary and get explicit confirmation.
 5. **Record Plan:**
-   - Scan `docs/02_Tasks/Plans/` for next `PLAN-XXX`.
-   - Create `docs/02_Tasks/Plans/PLAN-XXX-<slug>.md` using `TEMPLATE_PLAN.md` with explicit `track: standard | deep`.
+   - Next `PLAN-XXX` in `docs/02_Tasks/Plans/` using `TEMPLATE_PLAN.md` (`track: standard | deep`).
    - Add card to `## 📥 Бэклог (Backlog)` in `docs/02_Tasks/Kanban.md`.
-   - If from Icebox: promote to sequential Phase in `Roadmap.md` and link relevant ADR/Research notes.
-   - If the plan targets `#techdebt` refactoring: register a `DEBT-XXX` row in `docs/02_Tasks/TechDebt.md` (`Active P3 Debt`) and link it from `PLAN-XXX`.
+   - From Icebox: promote to sequential Phase in `Roadmap.md` with ADR/Research links.
+   - `#techdebt` plan: register `DEBT-XXX` in `docs/02_Tasks/TechDebt.md` (`Active P3 Debt`) and link from `PLAN-XXX`.
 6. **Git Sync (Conditional):**
-   - Stage: `git add docs/02_Tasks/Plans/ docs/02_Tasks/Kanban.md docs/02_Tasks/Roadmap.md`
-   - Commit: `git commit -m "docs(plan): record PLAN-XXX <slug> and update backlog"`
-   - Push if remote origin exists.
-7. **Terminal Step (Stop & Yield Control):** Output Anti-Echo response, suggest next command (`/kb-task <name>`), and strictly STOP all tool calls. Wait for user command.
+   - `git add docs/02_Tasks/Plans/ docs/02_Tasks/Kanban.md docs/02_Tasks/Roadmap.md`, commit `"docs(plan): record PLAN-XXX <slug> and update backlog"`, push if remote exists.
+7. **Terminal Step (Stop & Yield Control):** Output Anti-Echo summary, suggest `/kb-task <name>`, STOP all tool calls.

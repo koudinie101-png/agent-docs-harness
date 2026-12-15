@@ -84,11 +84,11 @@ All project knowledge, task tracking, and architectural decisions are maintained
     - Tasks and plans define `track: micro | standard | deep`.
     - `micro`: trivial changes (≤ 30 LOC, ≤ 2 files) via Fast-Track (`/kb-task --fast`).
     - `standard`: standard feature/refactoring cycle with RFC plan (`/kb-plan`) and task spec (`/kb-task`).
-    - `deep`: high-risk changes touching critical subsystems (`architecture`, `security`, `migration`, `public-api`). Mechanized by `KB-020`: requires explicit `parent_plan` and `research_basis`.
+    - `deep`: high-risk changes touching critical subsystems (`architecture`, `security`, `migration`, `public-api`). Mechanized by `KB-020` (non-blocking `WARN`): deep tasks require `parent_plan`; deep plans (`phase >= 24`) require `research_basis` (or `basis_note` when `none`).
 19. **Spec Quality Gate & Clarification Markers:**
     - Speculating or inventing ambiguous requirements is strictly prohibited (Zero Speculation Invariant).
     - Unresolved architectural choices or questions must be explicitly annotated as `[NEEDS CLARIFICATION: <question>]`.
-    - Mechanized by `KB-016`: emits warning in `status: planned`, blocks in `in-progress` and `done`. `/kb-implement` immediately yields control (Stop & Yield) upon encountering open markers.
+    - Mechanized by `KB-016`: emits `WARN` in `planned`/`draft`/`proposed`, blocks (`ERROR`) in `in-progress`/`done`/`fixed` (`cancelled`/`rejected` ignored). `/kb-implement` immediately yields control (Stop & Yield) upon encountering open markers.
 
 ---
 
