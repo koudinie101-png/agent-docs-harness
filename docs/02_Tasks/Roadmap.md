@@ -4,7 +4,7 @@ title: Дорожная карта разработки (Roadmap)
 status: active
 type: roadmap
 created: 2026-09-30
-updated: 2026-11-19
+updated: 2026-12-15
 tags:
   - roadmap
   - planning
@@ -422,6 +422,18 @@ tags:
 
 ---
 
+## Фаза 33: Завершение Волны 2 — трассировка сценариев, двухстадийное ревью и Delta-спеки (P1) — 📋 Запланирована
+**Цель:** Полностью закрыть стандарт `ADR-0037` (Quality & Evidence): внедрить матрицу трассировки «сценарий → тест» (`KB-017`), двухстадийную приёмку со сверкой `git diff` (`KB-018`), канонические Delta-спеки `[ADDED] / [MODIFIED] / [REMOVED]` (`KB-019`), синхронизировать скиллы и пересобрать монолит `install.py`.  
+**Первоисточник плана:** [[Plans/PLAN-030-wave-2-completion-evidence-review-and-deltas|PLAN-030]]  
+**Нормативная база:** [[../04_Research/RESEARCH-031-wave-2-quality-and-evidence-architecture|RESEARCH-031]], [[../03_Decisions_ADR/ADR-0037-wave-2-quality-and-evidence-standard|ADR-0037]]
+
+- [ ] `TASK-120`: Матрица трассировки «сценарий → тест» (`KB-017`) в шаблонах задач и `scripts/kb_lint.py`.
+- [ ] `TASK-121`: Двухстадийная приёмка и Convergence Gate (`KB-018`) — блок `review:` в шаблонах и `scripts/kb_lint.py`.
+- [ ] `TASK-122`: Delta-спеки для brownfield (`KB-019`) — `[ADDED] / [MODIFIED] / [REMOVED]` в шаблонах и `scripts/kb_lint.py`.
+- [ ] `TASK-123`: Синхронизация скиллов, `rules/AGENTS_CORE.md`, `Onboarding.md`, сборка `install.py`, Living Spec и E2E-тесты.
+
+---
+
 ## 🔮 Перспективные направления (Future Horizons / Icebox)
 *Идеи и гипотезы, находящиеся на стадии осмысления. Номер фазы и декомпозиция на задачи присваиваются при взятии в активную проработку через Режим 1 (`/kb-plan`).*
 <!-- 💡 При появлении новой идеи не вносите сырые пункты вручную! Запустите '/kb-research <идея>', чтобы агент исследовал жизнеспособность, риски и ценность идеи (Режим 0: Discovery), оформил RESEARCH/ADR и автоматически занес валидированную инициативу в Icebox либо отклонил её. -->
@@ -436,9 +448,9 @@ tags:
 
 * 💡 **[P1] Right-sizing процесса (micro/standard/deep):** промоутирован в Фазу 32 — [[Plans/PLAN-029-right-sizing-and-spec-quality-gate|PLAN-029]]; матрица риска в `/kb-plan`, `/kb-task`, `Onboarding.md`; standard-трек не требует полного research/plan, deep-трек требует human/independent review; линт предупреждает о deep-тегов без research/plan (`KB-020`).
 * 💡 **[P1] Spec Quality Gate:** промоутирован в Фазу 32 — [[Plans/PLAN-029-right-sizing-and-spec-quality-gate|PLAN-029]]; `[NEEDS CLARIFICATION: ...]` вместо догадок, чек-лист качества ТЗ, запрет спекулятивных требований; `in-progress/done` с неразрешённым маркером → ошибка линта (`KB-016`).
-* 💡 **[P1] Трассировка «сценарий → тест»:** таблица в `TEMPLATE_TASK`, `/kb-complete` не закрывает задачу с непокрытыми сценариями (`KB-017`, WARN → ERROR для deep-трека).
-* 💡 **[P1] Review & Convergence Gate:** двухстадийное ревью (spec compliance → code quality), `review:`-блок с verdict/evidence, self vs independent vs human; сверка `git diff` ↔ ТЗ ↔ DoD и фиксация deviations (`KB-018`).
-* 💡 **[P1] Delta-спеки для brownfield:** `ADDED/MODIFIED/REMOVED` в ТЗ, синхронизация `SPEC.md`/архитектуры при завершении; закрывает разрыв с OpenSpec delta + archive (`KB-019`).
+* 💡 **[P1] Трассировка «сценарий → тест»:** промоутирован в Фазу 33 — [[Plans/PLAN-030-wave-2-completion-evidence-review-and-deltas|PLAN-030]]; таблица в `TEMPLATE_TASK`, `/kb-complete` не закрывает задачу с непокрытыми сценариями (`KB-017`, WARN → ERROR для deep-трека).
+* 💡 **[P1] Review & Convergence Gate:** промоутирован в Фазу 33 — [[Plans/PLAN-030-wave-2-completion-evidence-review-and-deltas|PLAN-030]]; двухстадийное ревью (spec compliance → code quality), `review:`-блок с verdict/evidence, self vs independent vs human; сверка `git diff` ↔ ТЗ ↔ DoD и фиксация deviations (`KB-018`).
+* 💡 **[P1] Delta-спеки для brownfield:** промоутирован в Фазу 33 — [[Plans/PLAN-030-wave-2-completion-evidence-review-and-deltas|PLAN-030]]; `ADDED/MODIFIED/REMOVED` в ТЗ, синхронизация `SPEC.md`/архитектуры при завершении; закрывает разрыв с OpenSpec delta + archive (`KB-019`).
 * 💡 **[P1] Автоматизация двухуровневых релизных записок (`kb_release.py`):** адаптация генераторов `generate_release_markdown()` и `generate_public_release_notes()` под стандарт [[../03_Decisions_ADR/ADR-0034-user-centric-release-notes-and-collapsible-audit-standard|ADR-0034]] / [[../04_Research/RESEARCH-028-user-centric-release-notes-and-audit-separation|RESEARCH-028]]: автоматическая группировка задач под `<details>`, блоки ценности (Value) и формулировки дефектов на простом языке (Value Impact: High, User DX).
 
 ### 🌊 Волна 3 — Context & Ops (P2)

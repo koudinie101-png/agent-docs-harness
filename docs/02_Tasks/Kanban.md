@@ -10,6 +10,8 @@ kanban-plugin: basic
 
 ## 📥 Бэклог (Backlog)
 
+- [ ] [[Plans/PLAN-030-wave-2-completion-evidence-review-and-deltas|План: Фаза 33 — Завершение Волны 2: трассировка сценариев, двухстадийное ревью и Delta-спеки (P1)]] #plan #phase33 #wave-2 #test-traceability #review-gate #delta-specs
+
 ## ⏳ В работе (In Progress)
 
 ## ✅ Готово (Done)
