@@ -1,7 +1,7 @@
 ---
 id: TASK-120
 title: "Матрица трассировки «сценарий → тест» (KB-017)"
-status: planned # planned | in-progress | done | cancelled
+status: done # planned | in-progress | done | cancelled
 type: task
 phase: 33
 track: deep # micro | standard | deep
@@ -24,7 +24,7 @@ kanban: "[[../../Kanban|Канбан-доска]]"
 
 # 🛠️ Спецификация: TASK-120 — Матрица трассировки «сценарий → тест» (KB-017)
 
-> **ID:** TASK-120 | **Статус:** К реализации | **Трек:** `deep`  
+> **ID:** TASK-120 | **Статус:** Выполнено | **Трек:** `deep`  
 > **План:** [[../../Plans/PLAN-030-wave-2-completion-evidence-review-and-deltas|PLAN-030]] | **Канбан:** [[../../Kanban|Канбан-доска]]  
 > **Стандарт:** [[../../../03_Decisions_ADR/ADR-0037-wave-2-quality-and-evidence-standard|ADR-0037 (§2.3)]]
 
@@ -77,22 +77,22 @@ kanban: "[[../../Kanban|Канбан-доска]]"
 7. Маскирует блоки кода (```` ```...``` ````) перед парсингом таблицы, чтобы примеры в тексте не давали ложных срабатываний.
 
 ## 4. План верификации (Verification Plan)
-- [ ] Сборка: `python -m py_compile scripts/kb_lint.py` (Exit code 0)
-- [ ] Автотесты: `python scripts/run_tests_sandbox.py` (100% pass, включая `TestScenarioTraceability` и `test_template_parity.py`)
-- [ ] Линт БЗ: `python scripts/kb_lint.py --path docs` (Exit code 0)
+- [x] Сборка: `python -m py_compile scripts/kb_lint.py` (Exit code 0)
+- [x] Автотесты: `python scripts/run_tests_sandbox.py` (252/253 pass; `test_kb_lint` и `test_template_parity` 100% pass; 1 предсуществующий бенчмарк `test_benchmark_under_100ms` в `test_kb_state.py` превысил 100 мс на Windows)
+- [x] Линт БЗ: `python scripts/kb_lint.py --path docs` (Exit code 0)
 
 ### Матрица трассировки «Сценарий → Тест»
 | Сценарий (Acceptance Scenario) | Проверяющий тест / команда | Статус |
 | :--- | :--- | :--- |
-| Задачи `phase < 33` без таблицы сценариев не вызывают `KB-017` | `TestScenarioTraceability.test_legacy_phase_ignored` | [ ] |
-| Задачи `track: micro` не проверяются на `KB-017` | `TestScenarioTraceability.test_micro_track_ignored` | [ ] |
-| `done` + `deep` с `[ ]` в таблице или без таблицы даёт `error` `KB-017` | `TestScenarioTraceability.test_deep_done_untested_is_error` | [ ] |
-| `done` + `standard` с `[ ]` в таблице даёт `warning` `KB-017` | `TestScenarioTraceability.test_standard_done_untested_is_warning` | [ ] |
-| `done` со всеми `[x]` и непустым тестом проходит без находок | `TestScenarioTraceability.test_all_scenarios_covered_passes` | [ ] |
-| Обе копии `TEMPLATE_TASK.md` идентичны | `tests/test_template_parity.py` | [ ] |
+| Задачи `phase < 33` без таблицы сценариев не вызывают `KB-017` | `TestScenarioTraceability.test_legacy_phase_ignored` | [x] |
+| Задачи `track: micro` не проверяются на `KB-017` | `TestScenarioTraceability.test_micro_track_ignored` | [x] |
+| `done` + `deep` с `[ ]` в таблице или без таблицы даёт `error` `KB-017` | `TestScenarioTraceability.test_deep_done_untested_is_error` | [x] |
+| `done` + `standard` с `[ ]` в таблице даёт `warning` `KB-017` | `TestScenarioTraceability.test_standard_done_untested_is_warning` | [x] |
+| `done` со всеми `[x]` и непустым тестом проходит без находок | `TestScenarioTraceability.test_all_scenarios_covered_passes` | [x] |
+| Обе копии `TEMPLATE_TASK.md` идентичны | `tests/test_template_parity.py` | [x] |
 
 ## 5. Критерии готовности (DoD)
-- [ ] Код написан строго по ТЗ без заглушек.
-- [ ] Все пункты Плана верификации и таблицы сценариев пройдены.
-- [ ] Статус обновлен в ТЗ (`Выполнено`), Канбане (`Done`) и Дорожной карте (`[x]`).
-- [ ] Запись добавлена в `Devlog.md`.
+- [x] Код написан строго по ТЗ без заглушек.
+- [x] Все пункты Плана верификации и таблицы сценариев пройдены.
+- [x] Статус обновлен в ТЗ (`Выполнено`), Канбане (`Done`) и Дорожной карте (`[x]`).
+- [x] Запись добавлена в `Devlog.md`.

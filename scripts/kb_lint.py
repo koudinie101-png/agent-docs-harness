@@ -1141,6 +1141,131 @@ def check_spec_quality_markers(docs_dir: Path) -> List[Finding]:
     return findings
 
 
+SCENARIO_TABLE_HEADER_RE = re.compile(
+    r"^\|\s*[^|\n]*(?:Сценарий|Acceptance\s+Scenario)[^|\n]*\|\s*[^|\n]*(?:тест|команда|test)[^|\n]*\|\s*[^|\n]*(?:Статус|Status)[^|\n]*\|",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+def check_scenario_traceability(docs_dir: Path) -> List[Finding]:
+    """
+    Tier 1 Quality Gate: audit scenario-to-test traceability matrix in task specs.
+
+    Rule KB-017 (ADR-0037):
+    - Backward compatibility: tasks with phase < 33 without the table are skipped.
+    - Track 'micro' and statuses 'cancelled'/'rejected' are ignored.
+    - Tasks with phase >= 33 in 'in-progress' or 'done' must include the matrix.
+    - Tasks in 'done' must have all scenario rows checked ([x]) with a non-empty test/command.
+    - Severity: 'error' for track 'deep', 'warning' for track 'standard'.
+    """
+    findings: List[Finding] = []
+    specs_dir = docs_dir / "02_Tasks" / "Specs"
+    if not specs_dir.is_dir() and (docs_dir / "docs" / "02_Tasks" / "Specs").is_dir():
+        specs_dir = docs_dir / "docs" / "02_Tasks" / "Specs"
+    if not specs_dir.is_dir():
+        return findings
+
+    for md_file in sorted(specs_dir.rglob("*.md")):
+        if md_file.name.startswith("TEMPLATE_"):
+            continue
+        try:
+            content = md_file.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+
+        status = "planned"
+        track = "standard"
+        phase = 0
+        body_content = content
+        if content.startswith("---"):
+            parts = content.split("---", 2)
+            if len(parts) >= 3:
+                fm = parts[1]
+                st_m = re.search(r"^status:\s*([^\s#]+)", fm, re.MULTILINE)
+                if st_m:
+                    status = st_m.group(1).strip().lower()
+                tr_m = re.search(r"^track:\s*([^\s#]+)", fm, re.MULTILINE)
+                if tr_m:
+                    track = tr_m.group(1).strip().lower()
+                ph_m = re.search(r"^phase:\s*(\d+)", fm, re.MULTILINE)
+                if ph_m:
+                    phase = int(ph_m.group(1))
+                header_lines = parts[0].count("\n") + 1 + fm.count("\n") + 1
+                body_content = ("\n" * header_lines) + parts[2]
+
+        if status in ("cancelled", "rejected") or track == "micro":
+            continue
+
+        # Mask fenced code blocks preserving line numbers
+        clean_content = re.sub(
+            r"```[\s\S]*?```",
+            lambda m: "\n" * m.group(0).count("\n"),
+            body_content,
+        )
+
+        header_match = SCENARIO_TABLE_HEADER_RE.search(clean_content)
+        severity = "error" if track == "deep" else "warning"
+        rel_file = _docs_rel(md_file, docs_dir)
+
+        if not header_match:
+            if phase >= 33 and status in ("in-progress", "done"):
+                findings.append(make_finding(
+                    "KB-017",
+                    f"{severity.upper()}: task '{md_file.name}' (phase {phase}, track '{track}') is missing the scenario-to-test traceability table",
+                    file=rel_file,
+                    severity=severity,
+                    location=rel_file,
+                ))
+            continue
+
+        if status != "done":
+            continue
+
+        # Parse table rows after header + separator
+        lines = clean_content.splitlines()
+        header_line_idx = clean_content[:header_match.start()].count("\n")
+        data_start_idx = header_line_idx + 1
+        if data_start_idx < len(lines) and re.match(r"^\|\s*[-:|\s]+\|$", lines[data_start_idx].strip()):
+            data_start_idx += 1
+
+        data_rows = []
+        for idx in range(data_start_idx, len(lines)):
+            stripped = lines[idx].strip()
+            if not stripped.startswith("|"):
+                break
+            data_rows.append((idx + 1, stripped))
+
+        if not data_rows:
+            findings.append(make_finding(
+                "KB-017",
+                f"{severity.upper()}: task '{md_file.name}' has an empty scenario-to-test traceability table",
+                file=rel_file,
+                severity=severity,
+                location=f"{rel_file}:L{header_line_idx + 1}",
+            ))
+            continue
+
+        for line_no, row_text in data_rows:
+            cols = [c.strip() for c in row_text.strip("|").split("|")]
+            if len(cols) < 3:
+                continue
+            test_cell = re.sub(r"<!--[\s\S]*?-->", "", cols[1]).strip()
+            status_cell = cols[2].strip()
+            has_unchecked = "[ ]" in status_cell
+            has_empty_test = not test_cell or test_cell in ("-", "—", "TBD", "tbd")
+            if has_unchecked or has_empty_test:
+                reason = "unchecked scenario [ ]" if has_unchecked else "missing test/command"
+                findings.append(make_finding(
+                    "KB-017",
+                    f"{severity.upper()}: task '{md_file.name}' has uncovered scenario ({reason}) at line {line_no}",
+                    file=rel_file,
+                    severity=severity,
+                    location=f"{rel_file}:L{line_no}",
+                ))
+
+    return findings
+
+
 def check_symbolic_scope(docs_dir: Path) -> List[Finding]:
     """ADR-0029: active task specs must name nested code symbols."""
     warnings = []
@@ -2066,6 +2191,7 @@ def run_linter(
     findings.extend(check_task_dependencies(docs_dir))
     findings.extend(check_deep_risk_tags(docs_dir))
     findings.extend(check_spec_quality_markers(docs_dir))
+    findings.extend(check_scenario_traceability(docs_dir))
 
     for finding in findings:
         finding.location = resolve_location(finding.file, docs_dir)

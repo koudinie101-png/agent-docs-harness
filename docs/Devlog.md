@@ -16,6 +16,17 @@ tags:
 > **Теги:** #devlog #journal #agent-docs-harness  
 > **Родительская заметка:** [[00_Index|00_Index]]  
 
+### [2026-12-15] — TASK-120: Матрица трассировки «сценарий → тест» (KB-017)
+- **Что сделано:**
+  - В обе копии шаблона задачи (`docs/00_Templates/TEMPLATE_TASK.md` и `templates/TEMPLATE_TASK.md`) добавлена подсекция `### Матрица трассировки «Сценарий → Тест»`.
+  - В `scripts/kb_lint.py` реализована функция `check_scenario_traceability()` (`KB-017`): контролирует наличие и заполнение матрицы для `phase >= 33` (блокирующий `error` для `track: deep`, `warning` для `track: standard`; игнорирует `track: micro` и исторические задачи `phase < 33`).
+  - Добавлены 6 юнит-тестов `TestScenarioTraceability` в `tests/test_kb_lint.py`, пересобран бандл `install.py` / `dist/install.py`.
+- **Проверка:**
+  - `python scripts/kb_lint.py --path docs`: 294 файла, 2936 викиссылок, 0 ошибок.
+  - `python scripts/run_tests_sandbox.py`: 252 из 253 тестов прошли (включая `TestScenarioTraceability`, `TemplateParityTest` и `test_37_bug_013_bundle_ships_current_linter`); 1 предсуществующий бенчмарк `test_benchmark_under_100ms` в `tests/test_kb_state.py` превысил порог 100 мс на Windows (208–265 мс).
+- **Рекомендуемый следующий шаг (Ожидает команды пользователя):**
+  - Запустить `/kb-task TASK-121` для составления спецификации двухстадийной приёмки (`KB-018`).
+
 ### [2026-12-15] — Релиз v0.30.0: Завершение Фазы 32 (Right-Sizing и Spec Quality Gate)
 - **Что сделано:**
   - Опубликован минорный релиз `v0.30.0`, завершающий **Фазу 32** (**Right-Sizing процесса и Spec Quality Gate**, Волна 2, P1; `TASK-116`–`TASK-119`, `BUG-014`).

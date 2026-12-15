@@ -427,7 +427,7 @@ tags:
 **Первоисточник плана:** [[Plans/PLAN-030-wave-2-completion-evidence-review-and-deltas|PLAN-030]]  
 **Нормативная база:** [[../04_Research/RESEARCH-031-wave-2-quality-and-evidence-architecture|RESEARCH-031]], [[../03_Decisions_ADR/ADR-0037-wave-2-quality-and-evidence-standard|ADR-0037]]
 
-- [ ] [[Specs/33_Wave2Completion/TASK-120-scenario-test-traceability-and-kb017|TASK-120]]: Матрица трассировки «сценарий → тест» (`KB-017`) в шаблонах задач и `scripts/kb_lint.py`.
+- [x] [[Specs/33_Wave2Completion/TASK-120-scenario-test-traceability-and-kb017|TASK-120]]: Матрица трассировки «сценарий → тест» (`KB-017`) в шаблонах задач и `scripts/kb_lint.py` (2026-12-15).
 - [ ] `TASK-121`: Двухстадийная приёмка и Convergence Gate (`KB-018`) — блок `review:` в шаблонах и `scripts/kb_lint.py`.
 - [ ] `TASK-122`: Delta-спеки для brownfield (`KB-019`) — `[ADDED] / [MODIFIED] / [REMOVED]` в шаблонах и `scripts/kb_lint.py`.
 - [ ] `TASK-123`: Синхронизация скиллов, `rules/AGENTS_CORE.md`, `Onboarding.md`, сборка `install.py`, Living Spec и E2E-тесты.

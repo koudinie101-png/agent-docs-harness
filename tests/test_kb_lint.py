@@ -1696,6 +1696,76 @@ class TestSpecQualityGate(unittest.TestCase):
         self.assertEqual(findings, [])
 
 
+class TestScenarioTraceability(unittest.TestCase):
+    def setUp(self):
+        self.tmp_dir = Path(tempfile.mkdtemp())
+        self.docs_dir = self.tmp_dir / "docs"
+        self.specs_dir = self.docs_dir / "02_Tasks" / "Specs" / "33_Phase"
+        self.specs_dir.mkdir(parents=True, exist_ok=True)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp_dir, ignore_errors=True)
+
+    def test_legacy_phase_ignored(self):
+        content = "---\nid: TASK-100\nstatus: done\nphase: 32\ntrack: deep\n---\n# Legacy\n"
+        (self.specs_dir / "TASK-100.md").write_text(content, encoding="utf-8")
+        findings = kb_lint.check_scenario_traceability(self.docs_dir)
+        self.assertEqual(findings, [])
+
+    def test_micro_track_ignored(self):
+        content = "---\nid: TASK-910\nstatus: done\nphase: 33\ntrack: micro\n---\n# Micro\n"
+        (self.specs_dir / "TASK-910.md").write_text(content, encoding="utf-8")
+        findings = kb_lint.check_scenario_traceability(self.docs_dir)
+        self.assertEqual(findings, [])
+
+    def test_deep_done_untested_is_error(self):
+        content = (
+            "---\nid: TASK-911\nstatus: done\nphase: 33\ntrack: deep\n---\n"
+            "### Матрица трассировки «Сценарий → Тест»\n"
+            "| Сценарий (Acceptance Scenario) | Проверяющий тест / команда | Статус |\n"
+            "| :--- | :--- | :--- |\n"
+            "| Happy path | `pytest tests/test_ok.py` | [ ] |\n"
+        )
+        (self.specs_dir / "TASK-911.md").write_text(content, encoding="utf-8")
+        findings = kb_lint.check_scenario_traceability(self.docs_dir)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0].rule_id, "KB-017")
+        self.assertEqual(findings[0].severity, "error")
+
+    def test_standard_done_untested_is_warning(self):
+        content = (
+            "---\nid: TASK-912\nstatus: done\nphase: 33\ntrack: standard\n---\n"
+            "### Матрица трассировки «Сценарий → Тест»\n"
+            "| Сценарий (Acceptance Scenario) | Проверяющий тест / команда | Статус |\n"
+            "| :--- | :--- | :--- |\n"
+            "| Happy path | `pytest tests/test_ok.py` | [ ] |\n"
+        )
+        (self.specs_dir / "TASK-912.md").write_text(content, encoding="utf-8")
+        findings = kb_lint.check_scenario_traceability(self.docs_dir)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0].rule_id, "KB-017")
+        self.assertEqual(findings[0].severity, "warning")
+
+    def test_deep_missing_table_is_error(self):
+        content = "---\nid: TASK-913\nstatus: in-progress\nphase: 33\ntrack: deep\n---\n# Missing\n"
+        (self.specs_dir / "TASK-913.md").write_text(content, encoding="utf-8")
+        findings = kb_lint.check_scenario_traceability(self.docs_dir)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0].rule_id, "KB-017")
+        self.assertEqual(findings[0].severity, "error")
+
+    def test_all_scenarios_covered_passes(self):
+        content = (
+            "---\nid: TASK-914\nstatus: done\nphase: 33\ntrack: deep\n---\n"
+            "### Матрица трассировки «Сценарий → Тест»\n"
+            "| Сценарий (Acceptance Scenario) | Проверяющий тест / команда | Статус |\n"
+            "| :--- | :--- | :--- |\n"
+            "| Happy path | `pytest tests/test_ok.py` | [x] |\n"
+        )
+        (self.specs_dir / "TASK-914.md").write_text(content, encoding="utf-8")
+        findings = kb_lint.check_scenario_traceability(self.docs_dir)
+        self.assertEqual(findings, [])
+
 
 if __name__ == "__main__":
     unittest.main()
