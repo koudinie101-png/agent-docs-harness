@@ -14,6 +14,8 @@ kanban-plugin: basic
 
 ## ⏳ В работе (In Progress)
 
+- [ ] [[Specs/32_RightSizing/TASK-119-bundle-e2e-and-living-spec|TASK-119]]: Сборка монолита `install.py`, E2E тесты доставки и актуализация Living Spec (2026-12-15) #task #phase32 #installer #e2e #living-spec #tests
+
 ## ✅ Готово (Done)
 
 - [x] [[Specs/32_RightSizing/TASK-118-skills-behavior-and-rules-corpus|TASK-118]]: Поведение скиллов, онбординг и корпус правил rules/AGENTS_CORE.md (2026-11-20) #task #phase32 #skills #onboarding #rules #right-sizing #spec-quality
