@@ -409,10 +409,11 @@ tags:
 
 ---
 
-## Фаза 32: Right-Sizing процесса и Spec Quality Gate (P1)
+## Фаза 32: Right-Sizing процесса и Spec Quality Gate (P1) — ✅ Завершена
 **Цель:** Снизить процедурное трение на типовых задачах и искоренить спекулятивные галлюцинации агента: внедрить трехтрековую матрицу Right-Sizing (`micro / standard / deep`), правило линтера `KB-020` (контроль deep-тегов без плана), синтаксические маркеры `[NEEDS CLARIFICATION]` с чек-листом качества ТЗ, блокирующее правило `KB-016` в `scripts/kb_lint.py`, синхронизировать скиллы и бандл `install.py`.  
 **Первоисточник плана:** [[Plans/PLAN-029-right-sizing-and-spec-quality-gate|PLAN-029]]  
-**Нормативная база:** [[../04_Research/RESEARCH-031-wave-2-quality-and-evidence-architecture|RESEARCH-031]], [[../03_Decisions_ADR/ADR-0037-wave-2-quality-and-evidence-standard|ADR-0037]]
+**Нормативная база:** [[../04_Research/RESEARCH-031-wave-2-quality-and-evidence-architecture|RESEARCH-031]], [[../03_Decisions_ADR/ADR-0037-wave-2-quality-and-evidence-standard|ADR-0037]]  
+**Релиз:** [[Releases/RELEASE-v0.30.0|v0.30.0]]
 
 - [x] [[Specs/32_RightSizing/TASK-116-right-sizing-matrix-and-kb020|TASK-116]]: Матрица Right-Sizing, поле track и правило линтера KB-020 (Deep-Risk Guard) (2026-11-19).
 - [x] [[Specs/32_RightSizing/TASK-117-spec-quality-gate-and-kb016|TASK-117]]: Spec Quality Gate: маркеры `[NEEDS CLARIFICATION]`, чек-лист ТЗ и правило KB-016 (2026-11-20).

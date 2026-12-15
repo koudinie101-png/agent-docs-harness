@@ -16,6 +16,21 @@ tags:
 > **Теги:** #devlog #journal #agent-docs-harness  
 > **Родительская заметка:** [[00_Index|00_Index]]  
 
+### [2026-12-15] — Релиз v0.30.0: Завершение Фазы 32 (Right-Sizing и Spec Quality Gate)
+- **Что сделано:**
+  - Опубликован минорный релиз `v0.30.0`, завершающий **Фазу 32** (**Right-Sizing процесса и Spec Quality Gate**, Волна 2, P1; `TASK-116`–`TASK-119`, `BUG-014`).
+  - Внедрена трёхтрековая матрица сложности (`micro | standard | deep`, правило `KB-020`), чек-лист качества ТЗ, маркеры `[NEEDS CLARIFICATION]` и блокирующий шлюз `KB-016` в `scripts/kb_lint.py` ([[03_Decisions_ADR/ADR-0037-wave-2-quality-and-evidence-standard|ADR-0037]]).
+  - Сгенерирован внутренний отчёт [[02_Tasks/Releases/RELEASE-v0.30.0|RELEASE-v0.30.0.md]] и внешние примечания `dist/RELEASE_NOTES.md`.
+  - Обновлён `CHANGELOG.md` (Keep a Changelog) и отмечено завершение Фазы 32 в `Roadmap.md`.
+  - Зафиксирован артефакт дистрибутива:
+    * `dist/install.py`: 194.7 КБ (`199 360` байт), SHA-256 `a4984b87b66c774ffeaecdc0baf0fd51a2bed143ae4b1f231461646a9f89b017`.
+- **Проверка:**
+  - `python scripts/kb_lint.py --path docs`: 0 ошибок, 0 предупреждений.
+  - `python -m unittest discover -s tests -q`: 247 тестов успешно пройдены (100% OK), CI в GitHub Actions зелёный.
+  - Создан тег `v0.30.0` и опубликован GitHub Release.
+- **Рекомендуемый следующий шаг (Ожидает команды пользователя):**
+  - Фаза 32 выпущена в релиз. Можно перейти к планированию следующих возможностей Волны 2 (`KB-017`–`KB-019`, автоматизация релизных записок `ADR-0034`) через `/kb-plan`.
+
 ### [2026-12-15] — TASK-119: Сборка монолита install.py, E2E тесты доставки и актуализация Living Spec (Завершение Фазы 32)
 - **Что сделано:**
   - Реализована спецификация [[02_Tasks/Specs/32_RightSizing/TASK-119-bundle-e2e-and-living-spec|TASK-119]], завершающая Фазу 32 (**Right-Sizing процесса и Spec Quality Gate**, Волна 2, P1).

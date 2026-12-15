@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.30.0] - 2026-12-15
+
+### Added
+- **Right-Sizing Matrix & Deep-Risk Guard** (Phase 32, Wave 2, P1; TASK-116, TASK-118, TASK-119):
+  - Three calibrated tracks (`track: micro | standard | deep`) in `TEMPLATE_TASK.md`, `TEMPLATE_TASK_MICRO.md`, and `TEMPLATE_PLAN.md` (with full `docs/00_Templates/` ↔ `templates/` parity).
+  - Non-blocking linter rule `KB-020` (`check_deep_risk_tags`): emits `WARN` when items tagged `architecture`, `security`, `migration`, or `public-api` lack `parent_plan` (for `Specs/`) or `research_basis` / `basis_note` (for `Plans/` with `phase >= 24`).
+- **Spec Quality Gate & Clarification Guard** (Phase 32, Wave 2, P1; TASK-117–TASK-119):
+  - Mandatory `## 0. Чек-лист качества ТЗ (Spec Quality Checklist)` section and `[NEEDS CLARIFICATION: <question>]` syntax instructions in `TEMPLATE_TASK.md`.
+  - Rule `KB-016` (`check_spec_quality_markers`): scans `Specs/` and `Bugs/` outside code blocks and HTML comments — emits `WARN` in `planned`/`draft`/`proposed`/missing status, blocking `ERROR` (exit 1) in `in-progress`/`done`/`fixed`, and ignores `cancelled`/`rejected`.
+  - Registered rule range `KB-016…KB-020` in `scripts/kb_lint.py` across `text`, `json`, and `sarif` renderers (`KB-017`–`KB-019` explicitly reserved for Phase 33).
+  - Architecture documented in [ADR-0037](docs/03_Decisions_ADR/ADR-0037-wave-2-quality-and-evidence-standard.md).
+
+### Changed
+- Updated `/kb-plan`, `/kb-task`, `/kb-implement`, `rules/AGENTS_CORE.md` (Tier 2 invariants `RIGHT-SIZING` and `SPEC-QUALITY`), generated `AGENTS.md`, 6 IDE adapters, 24 golden fixtures, `TEMPLATE_ONBOARDING.md`, and `docs/Onboarding.md`; compressed skill prose to `29 661 B` within the `33 000 B` budget.
+- Rebuilt monolithic installer `install.py` & `dist/install.py` (`194.7 KB` / `199 360 B`, budget `<= 210 KB`) and added E2E test `test_40_right_sizing_and_spec_quality_delivery` (247 tests passing).
+- Synchronized Master Specification (`SPEC.md`) and Storefront (`README.md`).
+
+### Fixed
+- **CI Hook Manifest Guard** ([BUG-014](docs/02_Tasks/Bugs/BUG-014-pre-commit-hooks-manifest-count-mismatch.md)): updated `tests/test_pre_commit_hooks.py` to validate both `kb-lint` and `kb-lint-fix` hooks.
+
 ## [0.29.0] - 2026-11-19
 
 ### Added
