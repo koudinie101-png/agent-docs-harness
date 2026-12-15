@@ -14,6 +14,8 @@ kanban-plugin: basic
 
 ## ⏳ В работе (In Progress)
 
+- [ ] [[Specs/33_Wave2Completion/TASK-120-scenario-test-traceability-and-kb017|TASK-120]]: Матрица трассировки «сценарий → тест» (`KB-017`) #task #phase33 #wave-2 #test-traceability #lint
+
 ## ✅ Готово (Done)
 
 - [x] [[Plans/PLAN-029-right-sizing-and-spec-quality-gate|План: Фаза 32 — Right-Sizing процесса и Spec Quality Gate (P1)]] (2026-12-15) #plan #phase32 #wave-2 #right-sizing #spec-quality #quality-gates
