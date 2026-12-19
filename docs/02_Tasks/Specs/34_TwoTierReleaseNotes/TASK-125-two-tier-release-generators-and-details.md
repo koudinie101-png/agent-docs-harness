@@ -1,7 +1,7 @@
 ---
 id: TASK-125
 title: "Двухуровневые генераторы generate_release_markdown() и generate_public_release_notes()"
-status: planned
+status: done
 type: task
 phase: 34
 track: standard
@@ -21,17 +21,21 @@ tags:
   - plain-language
   - high-snr
 review:
-  status: pending
+  status: passed
   reviewer: self
-  verdict: PENDING
-  evidence: []
+  verdict: PASS
+  evidence:
+    - "python -m py_compile scripts/kb_release.py -> Exit 0"
+    - "python -m unittest tests/test_kb_release.py -v -> 30/30 OK"
+    - "python scripts/run_tests_sandbox.py -> 274/274 OK"
+    - "git diff --name-status matches TASK-125 scope: scripts/kb_release.py, tests/test_kb_release.py"
   deviations: []
 kanban: "[[../../Kanban|Канбан-доска]]"
 ---
 
 # 🛠️ Спецификация: TASK-125 — Двухуровневые генераторы релизных записок (`kb_release.py`)
 
-> **ID:** TASK-125 | **Статус:** К реализации | **Трек:** `standard` | **Зависит от:** [[TASK-124-debt-collector-and-artifact-purpose|TASK-124]]  
+> **ID:** TASK-125 | **Статус:** Выполнено | **Трек:** `standard` | **Зависит от:** [[TASK-124-debt-collector-and-artifact-purpose|TASK-124]]  
 > **План:** [[../../Plans/PLAN-031-two-tier-user-centric-release-notes|PLAN-031]] | **Канбан:** [[../../Kanban|Канбан-доска]]  
 > **Нормативная база:** [[../../../03_Decisions_ADR/ADR-0034-user-centric-release-notes-and-collapsible-audit-standard|ADR-0034]], [[../../../03_Decisions_ADR/ADR-0017-release-notes-adr-exclusion-and-high-snr-standard|ADR-0017]], [[../../../03_Decisions_ADR/ADR-0033-plain-language-contract|ADR-0033]]
 
@@ -118,21 +122,21 @@ def format_user_facing_text(item: Dict[str, str], kind: str) -> str:
 Сначала выполняется прежний поиск секции `Executive Summary`. Если не совпало — ищется первый непустой абзац после последнего blockquote `>` в шапке документа до первого разделителя `---` (игнорируя HTML-комментарии `<!-- ... -->` и заголовки `#`). Это сохраняет 100% совместимость со старыми и новыми файлами `RELEASE-v*.md` (`BUG-001`).
 
 ## 4. План верификации (Verification Plan)
-- [ ] Сборка: `python -m py_compile scripts/kb_release.py`
-- [ ] Автотесты: `python -m unittest tests/test_kb_release.py -v` (100% pass)
-- [ ] Регрессия: `python scripts/run_tests_sandbox.py` (100% pass)
-- [ ] Линт БЗ: `python scripts/kb_lint.py --path docs` (Exit code 0)
+- [x] Сборка: `python -m py_compile scripts/kb_release.py` (Exit code 0)
+- [x] Автотесты: `python -m unittest tests/test_kb_release.py -v` (30/30 OK)
+- [x] Регрессия: `python scripts/run_tests_sandbox.py` (274/274 OK)
+- [x] Линт БЗ: `python scripts/kb_lint.py --path docs` (Exit code 0)
 
 ### Матрица трассировки «Сценарий → Тест»
 | Сценарий (Acceptance Scenario) | Проверяющий тест / команда | Статус |
 | :--- | :--- | :--- |
-| Открытая часть `RELEASE-vX.Y.Z.md` и `dist/RELEASE_NOTES.md` не содержит сырых ID, а `<details>` содержит полный журнал (ADR только во внутреннем документе) | `TestKbRelease.test_generate_public_release_notes` + `TestKbRelease.test_generate_release_markdown` | [ ] |
-| `dist/RELEASE_NOTES.md` по-прежнему строго исключает ADR (включая спойлер `<details>`) | `TestKbRelease.test_generate_public_release_notes_excludes_adrs` | [ ] |
-| Регрессии `BUG-001`, `BUG-002`, `BUG-004` и санитизация PAT проходят на новом формате | `TestKbRelease.test_ci_mode_infers_phase_and_summary_from_existing_release_doc`, `test_generate_public_release_notes_regression_bug_002`, `test_generate_public_release_notes_regression_bug_004`, `test_regression_remote_credentials_not_leaked_into_release_outputs` | [ ] |
-| Весь тестовый пакет репозитория проходит без регрессий | `python scripts/run_tests_sandbox.py` | [ ] |
+| Открытая часть `RELEASE-vX.Y.Z.md` и `dist/RELEASE_NOTES.md` не содержит сырых ID, а `<details>` содержит полный журнал (ADR только во внутреннем документе) | `TestKbRelease.test_generate_public_release_notes` + `TestKbRelease.test_generate_release_markdown` | [x] |
+| `dist/RELEASE_NOTES.md` по-прежнему строго исключает ADR (включая спойлер `<details>`) | `TestKbRelease.test_generate_public_release_notes_excludes_adrs` | [x] |
+| Регрессии `BUG-001`, `BUG-002`, `BUG-004` и санитизация PAT проходят на новом формате | `TestKbRelease.test_ci_mode_infers_phase_and_summary_from_existing_release_doc`, `test_generate_public_release_notes_regression_bug_002`, `test_generate_public_release_notes_regression_bug_004`, `test_regression_remote_credentials_not_leaked_into_release_outputs` | [x] |
+| Весь тестовый пакет репозитория проходит без регрессий | `python scripts/run_tests_sandbox.py` | [x] |
 
 ## 5. Критерии готовности (DoD)
-- [ ] Код реализован строго по ТЗ без заглушек.
-- [ ] Все пункты Плана верификации и матрицы трассировки пройдены.
-- [ ] Блок `review:` заполнен по итогам проверки, статус обновлён в ТЗ (`done`), Канбане (`Done`) и Дорожной карте (`[x]`).
-- [ ] Запись добавлена в `Devlog.md`.
+- [x] Код реализован строго по ТЗ без заглушек.
+- [x] Все пункты Плана верификации и матрицы трассировки пройдены.
+- [x] Блок `review:` заполнен по итогам проверки, статус обновлён в ТЗ (`done`), Канбане (`Done`) и Дорожной карте (`[x]`).
+- [x] Запись добавлена в `Devlog.md`.

@@ -454,12 +454,16 @@ def collect_fixed_bugs(
                 except Exception:
                     link = f"../Bugs/{bug_file.stem}"
 
-                bugs.append({
+                bug_entry = {
                     "id": bug_id,
                     "title": title,
                     "link": link,
                     "status": status,
-                })
+                }
+                user_impact = fm.get("user_impact", "").strip()
+                if user_impact:
+                    bug_entry["user_impact"] = user_impact
+                bugs.append(bug_entry)
         except Exception:
             pass
 
@@ -556,7 +560,7 @@ def extract_release_meta_from_doc(doc_path: Path) -> Dict[str, Any]:
             if phases_list:
                 meta["phases"] = phases_list
 
-        # Extract Executive Summary section
+        # Extract Executive Summary section (legacy format)
         pattern = r"##\s+.*?Executive Summary.*?\n([\s\S]*?)(?=\n##|\n---|$(?![\r\n]))"
         match = re.search(pattern, content)
         if match:
@@ -571,6 +575,37 @@ def extract_release_meta_from_doc(doc_path: Path) -> Dict[str, Any]:
             summary_candidate = " ".join(clean_lines).strip()
             summary_candidate = re.sub(r"^(?:💡\s*)?(?:\*\*Executive Summary:\*\*\s*)?", "", summary_candidate).strip()
             meta["summary"] = summary_candidate
+        else:
+            # Fallback for two-tier ADR-0034 format: first non-empty paragraph after header meta blockquotes
+            body = content
+            if body.startswith("---"):
+                parts = body.split("---", 2)
+                if len(parts) >= 3:
+                    body = parts[2]
+            body = re.sub(r"<!--[\s\S]*?-->", "", body)
+            seen_meta_quote = False
+            summary_lines: List[str] = []
+            for line in body.splitlines():
+                stripped = line.strip()
+                if not stripped:
+                    if summary_lines:
+                        break
+                    continue
+                if stripped.startswith("#"):
+                    if summary_lines:
+                        break
+                    continue
+                if stripped.startswith(">"):
+                    if summary_lines:
+                        break
+                    seen_meta_quote = True
+                    continue
+                if stripped == "---":
+                    break
+                if seen_meta_quote or not summary_lines:
+                    summary_lines.append(stripped)
+            if summary_lines:
+                meta["summary"] = " ".join(summary_lines).strip()
     except Exception:
         pass
 
@@ -749,13 +784,17 @@ def find_phase_artifacts(
                     title = fm.get("title", spec_file.stem)
                     rel_to_tasks = spec_file.relative_to(docs_dir / "02_Tasks")
                     link = f"../{rel_to_tasks.as_posix()[:-3]}"
-                    result["tasks"].append({
+                    task_entry = {
                         "id": task_id,
                         "title": title,
                         "link": link,
                         "status": fm.get("status", "done"),
                         "type": fm.get("type", "task"),
-                    })
+                    }
+                    user_summary = (fm.get("user_summary") or fm.get("release_note") or "").strip()
+                    if user_summary:
+                        task_entry["user_summary"] = user_summary
+                    result["tasks"].append(task_entry)
             except Exception:
                 pass
 
@@ -844,6 +883,31 @@ def find_phase_artifacts(
     return result
 
 
+def format_user_facing_text(item: Dict[str, str], kind: str) -> str:
+    """
+    Returns clean user-facing description without raw IDs or wikilinks.
+    Prefers optional user_summary/release_note (tasks) or user_impact (bugs).
+    """
+    raw = ""
+    if kind == "task":
+        raw = (item.get("user_summary") or item.get("release_note") or "").strip()
+    elif kind == "bug":
+        raw = (item.get("user_impact") or "").strip()
+    if not raw:
+        raw = (item.get("title") or item.get("id") or "").strip()
+    raw = re.sub(r"!?\[\[[^\|\]]+\|([^\]]+)\]\]", r"\1", raw)
+    raw = re.sub(r"!?\[\[([^\]]+)\]\]", r"\1", raw)
+    raw = re.sub(r"^(?:(?:TASK|BUG)-\d+\s*[:—-]\s*|Fast-Track\s*[:—-]\s*)+", "", raw, flags=re.IGNORECASE)
+    return re.sub(r"\s+", " ", raw).strip().rstrip(".")
+
+
+def _format_debt_resolved_label(raw_resolved_by: str) -> str:
+    """Extracts readable label from resolved_by cell without nested wikilinks."""
+    cleaned = re.sub(r"!?\[\[[^\|\]]+\|([^\]]+)\]\]", r"\1", raw_resolved_by or "")
+    cleaned = re.sub(r"!?\[\[([^\]]+)\]\]", r"\1", cleaned)
+    return cleaned.strip()
+
+
 def generate_release_markdown(
     version: str,
     phase_num: int,
@@ -884,29 +948,45 @@ def generate_release_markdown(
         default_summary = f"Официальный релиз {tag} по завершении Фазы {phase_num}."
         tags_cumulative = ""
 
-    # Features list
-    features_md: List[str] = []
+    # User-facing features & fixes (no raw IDs or wikilinks)
+    user_features_md: List[str] = []
+    audit_features_md: List[str] = []
     if phase_data.get("tasks"):
         for t in phase_data["tasks"]:
-            features_md.append(f"- [[{t['link']}|{t['id']}]]: {t['title']}.")
+            icon = "⚡" if t.get("type", "task") == "fast-track" else "🌟"
+            user_features_md.append(f"* {icon} {format_user_facing_text(t, 'task')}.")
+            audit_features_md.append(f"- [[{t['link']}|{t['id']}]]: {t['title']}.")
     else:
-        features_md.append("- Плановые задачи фазы выполнены.")
+        user_features_md.append("* Плановые улучшения фазы выполнены.")
+        audit_features_md.append("- Плановые задачи фазы выполнены.")
 
-    # Bug fixes list
-    bugs_md: List[str] = []
+    user_bugs_md: List[str] = []
+    audit_bugs_md: List[str] = []
     if phase_data.get("bugs"):
         for b in phase_data["bugs"]:
-            bugs_md.append(f"- [[{b['link']}|{b['id']}]]: {b['title']}.")
+            user_bugs_md.append(f"* {format_user_facing_text(b, 'bug')}.")
+            audit_bugs_md.append(f"- [[{b['link']}|{b['id']}]]: {b['title']}.")
     else:
-        bugs_md.append("- Критических дефектов и регрессий за период фазы не зафиксировано.")
+        user_bugs_md.append("* Критических дефектов и регрессий за период фазы не зафиксировано.")
+        audit_bugs_md.append("- Критических дефектов и регрессий за период фазы не зафиксировано.")
 
-    # ADRs list
+    # ADRs list (internal audit spoiler only)
     adrs_md: List[str] = []
     if phase_data.get("adrs"):
         for a in phase_data["adrs"]:
             adrs_md.append(f"- [[{a['link']}|{a['id']}]]: {a['title']}.")
     else:
         adrs_md.append("- Архитектурных изменений в рамках фазы не вводилось.")
+
+    # Resolved tech debt list (internal audit spoiler)
+    debt_md: List[str] = []
+    if phase_data.get("debt"):
+        for d in phase_data["debt"]:
+            resolved_lbl = _format_debt_resolved_label(d.get("resolved_by", ""))
+            suffix = f" ({resolved_lbl})" if resolved_lbl else ""
+            debt_md.append(f"- [[../TechDebt|{d['id']}]]: {d['description']}{suffix}.")
+    else:
+        debt_md.append("- Погашенного технического долга в рамках фазы не зафиксировано.")
 
     artifacts_table = format_artifacts_markdown_table(artifacts)
 
@@ -964,46 +1044,54 @@ roadmap: "[[../Roadmap|Дорожная карта]]"
 > **Дата:** {today}  
 > **Режим публикации:** {'GitHub Release' if mode == 'github' else 'Local-Only Package'}  
 > **Git Tag:** `{tag}`  
-> **Дорожная карта:** [[../Roadmap|Дорожная карта]]  
+> **Дорожная карта:** [[../Roadmap|Дорожная карта]] | **GitHub Notes:** `dist/RELEASE_NOTES.md`  
 
----
-
-## 📋 Обзор релиза (Executive Summary)
 {doc_summary}
 
 ---
 
-## 🚀 Что нового (Release Notes)
-
-### ✨ Новые возможности (Features)
-{chr(10).join(features_md)}
-
-### 🐛 Исправленные дефекты (Bug Fixes)
-{chr(10).join(bugs_md)}
-
-### 🏛️ Архитектурные решения (ADR)
-{chr(10).join(adrs_md)}
+### ✨ Главные новшества
+{chr(10).join(user_features_md)}
 
 ---
 
-## 📦 Релизные артефакты и контрольные суммы (SHA-256)
+### 🛠️ Исправления и повышение стабильности
+{chr(10).join(user_bugs_md)}
+
+---
+
+### 📦 Загрузки и контрольные суммы (SHA-256)
 
 {artifacts_table}
 
 ---
 
-## 🔍 Инструкция по проверке целостности артефактов
+<details>
+<summary>🛠️ <b>Полный технический журнал изменений (для разработчиков и аудита)</b></summary>
 
+#### 📋 Спецификации и задачи
+{chr(10).join(audit_features_md)}
+
+#### 🐛 Исправленные дефекты
+{chr(10).join(audit_bugs_md)}
+
+#### 🏛️ Архитектурные решения (ADR)
+{chr(10).join(adrs_md)}
+
+#### 💳 Погашенный технический долг
+{chr(10).join(debt_md)}
+
+#### 🔍 Проверка целостности артефактов
 {verify_snippet}
 
----
-
-## 📋 Чеклист верификации и приемки релиза
+#### 📋 Чеклист верификации и приемки релиза (DoD)
 {checklist_phase_line}
 - [x] Все приемочные тесты (`05_Testing/`) успешно пройдены.
 - [x] Целостность базы знаний подтверждена (`python scripts/kb_lint.py --path docs`).
 - [x] Все артефакты в `dist/` собраны и контрольные суммы SHA-256 рассчитаны.
 - [x] Релизный документ зафиксирован в `docs/02_Tasks/Releases/RELEASE-{tag}.md`.
+
+</details>
 """
     return content
 
@@ -1186,42 +1274,41 @@ def generate_public_release_notes(
 
     doc_summary = summary.strip() or default_summary
 
-    # Features / Highlights
-    features_md: List[str] = []
-    highlights_md: List[str] = []
+    # User-facing features/fixes (no raw IDs) and collapsible audit entries
+    user_features_md: List[str] = []
+    audit_features_md: List[str] = []
     if phase_data.get("tasks"):
         for t in phase_data["tasks"]:
             t_type = t.get("type", "task")
-            if t_type == "fast-track":
-                marker = "⚡ Fast-Track:"
-            else:
-                marker = "✨ Фича:"
+            icon = "⚡" if t_type == "fast-track" else "🌟"
+            marker = "⚡ Fast-Track:" if t_type == "fast-track" else "✨ Фича:"
+            user_features_md.append(f"* {icon} {format_user_facing_text(t, 'task')}.")
             raw_item = f"- {marker} [[{t['link']}|{t['id']}]]: {t['title']}."
-            converted = convert_wikilinks_to_github_markdown(raw_item, clean_repo_url, branch)
-            features_md.append(converted)
-            # Add top features to highlights
-            highlights_md.append(f"- **{t['title']}** ({t['id']})")
+            audit_features_md.append(convert_wikilinks_to_github_markdown(raw_item, clean_repo_url, branch))
     else:
-        features_md.append("- Плановые задачи фазы выполнены.")
+        user_features_md.append("* Плановые улучшения фазы выполнены.")
+        audit_features_md.append("- Плановые задачи фазы выполнены.")
 
-    # Bug fixes
-    bugs_md: List[str] = []
+    user_bugs_md: List[str] = []
+    audit_bugs_md: List[str] = []
     if phase_data.get("bugs"):
         for b in phase_data["bugs"]:
+            user_bugs_md.append(f"* {format_user_facing_text(b, 'bug')}.")
             raw_item = f"- 🐛 Исправление: [[{b['link']}|{b['id']}]]: {b['title']}."
-            bugs_md.append(convert_wikilinks_to_github_markdown(raw_item, clean_repo_url, branch))
+            audit_bugs_md.append(convert_wikilinks_to_github_markdown(raw_item, clean_repo_url, branch))
     else:
-        bugs_md.append("- Критических дефектов и регрессий за период фазы не зафиксировано.")
+        user_bugs_md.append("* Критических дефектов и регрессий за период фазы не зафиксировано.")
+        audit_bugs_md.append("- Критических дефектов и регрессий за период фазы не зафиксировано.")
 
-    highlights_block = ""
-    if highlights_md:
-        highlights_preview = "\n".join(highlights_md[:4])
-        highlights_block = f"""### 🌟 Главное в этом релизе (Highlights)
-{highlights_preview}
-
----
-
-"""
+    # Resolved tech debt section inside spoiler (only if present)
+    audit_debt_block = ""
+    if phase_data.get("debt"):
+        debt_lines = []
+        for d in phase_data["debt"]:
+            resolved_lbl = _format_debt_resolved_label(d.get("resolved_by", ""))
+            suffix = f" ({resolved_lbl})" if resolved_lbl else ""
+            debt_lines.append(f"- **{d['id']}**: {d['description']}{suffix}.")
+        audit_debt_block = f"\n\n#### 💳 Погашенный технический долг\n{chr(10).join(debt_lines)}"
 
     # Adaptive Quick Install / Start block
     effective_root = repo_root or Path.cwd()
@@ -1230,7 +1317,6 @@ def generate_public_release_notes(
         is_harness_repo = "agent-docs-harness" in clean_repo_url
     elif effective_root:
         is_harness_repo = (effective_root / "install.py").is_file() and (effective_root / "build_installer.py").is_file()
-
 
     quick_install_block = ""
     if quick_install and quick_install.strip():
@@ -1273,6 +1359,7 @@ curl -LO {clean_repo_url}/releases/download/{tag}/{first_art}
         first_art_name = artifacts[0]["name"]
         verification_block = f"""
 
+#### 🔍 Проверка целостности артефактов
 **Верификация в PowerShell:**
 ```powershell
 Get-FileHash -Path ./dist/{first_art_name} -Algorithm SHA256
@@ -1287,23 +1374,39 @@ sha256sum ./dist/{first_art_name}
     if diff_url:
         full_changelog_md = f"\n\n---\n\n**Полный список изменений (Full Changelog):** {diff_url}"
 
+    # ADR section is strictly excluded from public release notes (ADR-0017).
     notes = f"""{header_title}
 
 > 💡 **Executive Summary:** {doc_summary}
 
 ---
 
-{highlights_block}{quick_install_block}### ✨ Новые возможности (Features)
-{chr(10).join(features_md)}
-
-### 🐛 Исправленные дефекты (Bug Fixes)
-{chr(10).join(bugs_md)}
+### ✨ Главные новшества
+{chr(10).join(user_features_md)}
 
 ---
 
-### 📦 Релизные артефакты и контрольные суммы (SHA-256 Checksums)
+### 🛠️ Исправления и повышение стабильности
+{chr(10).join(user_bugs_md)}
 
-{artifacts_table}{verification_block}{full_changelog_md}
+---
+
+### 📦 Загрузки и контрольные суммы (SHA-256)
+
+{artifacts_table}
+
+---
+
+{quick_install_block}<details>
+<summary>🛠️ <b>Полный технический журнал изменений (для разработчиков и аудита)</b></summary>
+
+#### 📋 Спецификации и задачи
+{chr(10).join(audit_features_md)}
+
+#### 🐛 Исправленные дефекты
+{chr(10).join(audit_bugs_md)}{audit_debt_block}{verification_block}
+
+</details>{full_changelog_md}
 """
     return notes
 

@@ -16,9 +16,9 @@ kanban-plugin: basic
 
 ## ⏳ В работе (In Progress)
 
-- [ ] [[Specs/34_TwoTierReleaseNotes/TASK-125-two-tier-release-generators-and-details|TASK-125]]: Двухуровневые генераторы `kb_release.py` со спойлером `<details>` и очисткой открытой части #task #phase34 #wave-2 #release-notes #user-centric
-
 ## ✅ Готово (Done)
+
+- [x] [[Specs/34_TwoTierReleaseNotes/TASK-125-two-tier-release-generators-and-details|TASK-125]]: Двухуровневые генераторы `kb_release.py` со спойлером `<details>` и очисткой открытой части (2026-12-19) #task #phase34 #wave-2 #release-notes #user-centric
 
 - [x] [[Specs/34_TwoTierReleaseNotes/TASK-124-debt-collector-and-artifact-purpose|TASK-124]]: Сбор погашенного техдолга (`DEBT-XXX`) и колонка «Назначение» для артефактов (`scripts/kb_release.py`) (2026-12-19) #task #phase34 #wave-2 #release-notes
 

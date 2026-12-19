@@ -16,6 +16,20 @@ tags:
 > **Теги:** #devlog #journal #agent-docs-harness  
 > **Родительская заметка:** [[00_Index|00_Index]]  
 
+### [2026-12-19] — TASK-125: Двухуровневые генераторы релизных записок (ADR-0034)
+- **Что сделано:**
+  - В `scripts/kb_release.py` добавлены `format_user_facing_text()` (поддержка необязательных полей `user_summary` / `release_note` у задач и `user_impact` у багов + автоочистка сырых префиксов `TASK-XXX`/`BUG-XXX`/`Fast-Track` и викиссылок) и `_format_debt_resolved_label()`.
+  - `generate_release_markdown()` и `generate_public_release_notes()` переведены на двухуровневый стандарт `ADR-0034`: понятная открытая часть (резюме, главные новшества, исправления, таблица загрузок с колонкой «Назначение») и сворачиваемый блок `<details><summary>🛠️ Полный технический журнал изменений</summary>` (задачи, баги, погашенный техдолг, проверка SHA-256; ADR и DoD — только во внутреннем файле, `ADR-0017` соблюдён).
+  - В `extract_release_meta_from_doc()` добавлен fallback для нового формата без отдельного заголовка `Executive Summary` (совместимость с `BUG-001`).
+  - Обновлён `TestKbRelease.test_generate_public_release_notes` под новую структуру.
+  - Выполнено ревью (`self`, `verdict: PASS`), сверен скоуп `git diff --name-status`.
+- **Проверка:**
+  - `python -m py_compile scripts/kb_release.py`: Exit code 0.
+  - `python -m unittest tests/test_kb_release.py -v`: **30/30 OK**.
+  - `python scripts/run_tests_sandbox.py`: **274/274 OK**.
+- **Рекомендуемый следующий шаг (Ожидает команды пользователя):**
+  - Можно переходить к спецификации следующей задачи Фазы 34: `/kb-task TASK-126`.
+
 ### [2026-12-19] — TASK-124: Сбор погашенного техдолга (DEBT-XXX) и колонка «Назначение» для артефактов
 - **Что сделано:**
   - В `scripts/kb_release.py` добавлены `infer_artifact_purpose()`, `parse_artifact_purpose_args()` и повторяемый CLI-флаг `--artifact-purpose NAME=PURPOSE`; `inspect_release_artifacts()` заполняет поле `purpose`, `generate_release_markdown()` пишет `purpose:` в YAML frontmatter артефактов.
