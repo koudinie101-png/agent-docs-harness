@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.31.0] - 2026-12-19
+
+### Added
+- **Scenario-to-Test Traceability Matrix (`KB-017`)** (Phase 33, Wave 2, P1; TASK-120):
+  - Added the mandatory `### Матрица трассировки «Сценарий → Тест»` table to `TEMPLATE_TASK.md` (`docs/00_Templates/` & `templates/`).
+  - Implemented `check_scenario_traceability()` in `scripts/kb_lint.py`: verifies table presence and `[x]` coverage with non-empty test/command for `phase >= 33` non-`micro` tasks (`ERROR` on `deep`, `WARN` on `standard`; legacy phases ignored).
+- **Two-Stage Review & Convergence Gate (`KB-018`)** (Phase 33, Wave 2, P1; TASK-121):
+  - Added structured YAML `review:` block (`status`, `reviewer`, `verdict`, `evidence`, `deviations`) to `TEMPLATE_TASK.md`.
+  - Implemented Zero-Deps `_parse_review_block()` and `check_review_contract()` in `scripts/kb_lint.py`: forbids closing with `failed`/`FAIL`, blocks `deep` tasks with `self`/empty/missing `reviewer`, and warns on `waived` without reason.
+- **Brownfield Delta Specs (`KB-019`)** (Phase 33, Wave 2, P1; TASK-122):
+  - Transitioned `TEMPLATE_TASK.md` to canonical `[ADDED]` / `[MODIFIED]` / `[REMOVED]` markers while maintaining backward compatibility for homogeneous `[NEW]` / `[MODIFY]` / `[DELETE]` aliases across `FILE_CONTRACT_RE`, `KB-012` (`check_fast_track_specs`), `KB-014` (`check_symbolic_scope`), and new `check_delta_specs()` (`KB-019`).
+  - Fixed `header_lines` off-by-2 line-number calculation in `check_delta_specs()` and `check_scenario_traceability()`.
+
+### Changed
+- Synchronized `/kb-task`, `/kb-implement`, `/kb-complete`, `rules/AGENTS_CORE.md`, generated `AGENTS.md`, 24 golden fixtures (`tests/fixtures/rules/`), `docs/Onboarding.md`, `SPEC.md`, and `README.md` — all 20 rules `KB-001…KB-020` are now active (TASK-123).
+- Rebuilt monolithic installer `install.py` & `dist/install.py` (`200.8 KB` / `205 620 B`, SHA-256 `2577fd6f737f657370d368503a7af285a0e239c098a9b9f36777b5d9e692a562`, budget `<= 210 KB`) and added E2E test `test_41_phase33_wave2_completion_delivery` (**271 tests passing**).
+- Logged minor review findings as `DEBT-006`–`DEBT-008` in `docs/02_Tasks/TechDebt.md`.
+
 ## [0.30.0] - 2026-12-15
 
 ### Added
