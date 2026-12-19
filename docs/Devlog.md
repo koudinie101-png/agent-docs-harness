@@ -16,6 +16,18 @@ tags:
 > **Теги:** #devlog #journal #agent-docs-harness  
 > **Родительская заметка:** [[00_Index|00_Index]]  
 
+### [2026-12-19] — TASK-122: Delta-спеки для brownfield (KB-019)
+- **Что сделано:**
+  - Обе копии шаблона задачи (`docs/00_Templates/TEMPLATE_TASK.md` и `templates/TEMPLATE_TASK.md`) переведены на канонические метки `[ADDED] / [MODIFIED] / [REMOVED]` (с укороченным комментарием `<!-- Без строк (ADR-0029) -->` для соблюдения High-SNR бюджета `<= 35 000` байт).
+  - В `scripts/kb_lint.py` расширены `FILE_CONTRACT_RE`, `check_fast_track_specs()` (`KB-012`) и `check_symbolic_scope()` (`KB-014`) для поддержки обоих стилей (`ADDED/MODIFIED/REMOVED` и `NEW/MODIFY/DELETE`), а также реализована проверка `check_delta_specs()` (`KB-019`).
+  - По итогам независимого код-ревью субагентом (`VERDICT: FAIL` → `PASS`) исправлен P2-баг расчёта `header_lines` (`off-by-+2`) в `check_delta_specs()` и `check_scenario_traceability()`; P3-находки зафиксированы как `DEBT-007` в `TechDebt.md`.
+  - Добавлены 8 юнит-тестов `TestDeltaSpecs` в `tests/test_kb_lint.py`, пересобран бандл `install.py` / `dist/install.py` (`204 948` байт).
+- **Проверка:**
+  - `python scripts/run_tests_sandbox.py`: 270/270 тестов OK (Exit code 0), включая `test_16_high_snr_static_corpus_benchmarks`, `TemplateParityTest` и `test_37_bug_013_bundle_ships_current_linter`.
+  - `python scripts/kb_lint.py --path docs`: 296 файлов, 2953 викиссылки, 0 ошибок.
+- **Рекомендуемый следующий шаг (Ожидает команды пользователя):**
+  - Запустить `/kb-task TASK-123` для составления спецификации финальной задачи Фазы 33 (синхронизация скиллов, правил, онбординга, Living Spec и E2E-тесты).
+
 ### [2026-12-19] — TASK-121: Двухстадийная приёмка и Convergence Gate (KB-018)
 - **Что сделано:**
   - В обе копии шаблона задачи (`docs/00_Templates/TEMPLATE_TASK.md` и `templates/TEMPLATE_TASK.md`) добавлен структурированный блок `review:` (`status`, `reviewer`, `verdict`, `evidence`, `deviations`).

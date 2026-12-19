@@ -32,7 +32,16 @@ CODE_FILE_EXTENSIONS = {".py", ".pyi", ".js", ".jsx", ".ts", ".tsx", ".swift", "
 LINE_ANCHOR_RE = re.compile(
     r"(?:\b[\w./\\-]+\.\w+:L\d{1,5}\b|\bL\d{1,5}\s*[-–]\s*L?\d{1,5}\b)"
 )
-FILE_CONTRACT_RE = re.compile(r"^\s*[\*\-]\s*`?\[(NEW|MODIFY|DELETE)\]`?\s*`([^`]+)`")
+CANONICAL_DELTA_MARKERS = ("ADDED", "MODIFIED", "REMOVED")
+LEGACY_DELTA_MARKERS = ("NEW", "MODIFY", "DELETE")
+ALL_DELTA_MARKERS = CANONICAL_DELTA_MARKERS + LEGACY_DELTA_MARKERS
+FILE_CONTRACT_RE = re.compile(
+    r"^\s*[\*\-]\s*`?\[(ADDED|MODIFIED|REMOVED|NEW|MODIFY|DELETE)\]`?\s*`([^`]+)`"
+)
+DELTA_CONTRACT_LINE_RE = re.compile(
+    r"^\s*[\*\-]\s*`?\[([A-Za-z_]+)\]`?\s*`([^`]+)`",
+    re.MULTILINE,
+)
 NESTED_SYMBOL_RE = re.compile(r"^\s{2,}[\*\-]\s+\S")
 CLARIFICATION_MARKER_RE = re.compile(r"\[NEEDS CLARIFICATION(?::\s*([^\]]+))?\]", re.IGNORECASE)
 HARNESS_META_TECHDEBT_IDS = {
@@ -677,7 +686,7 @@ def check_fast_track_specs(docs_dir: Path) -> List[Finding]:
             if m_sec2:
                 contract_section = m_sec2.group(1)
 
-        file_items = re.findall(r"^\s*[\*\-]\s*`?\[(?:NEW|MODIFY|DELETE)\]`?", contract_section, re.MULTILINE | re.IGNORECASE)
+        file_items = re.findall(r"^\s*[\*\-]\s*`?\[(?:ADDED|MODIFIED|REMOVED|NEW|MODIFY|DELETE)\]`?", contract_section, re.MULTILINE | re.IGNORECASE)
         if len(file_items) > 2:
             warnings.append(make_finding("KB-012", f"Fast-Track spec '{rel_name}' touches {len(file_items)} files (limit: <= 2). Consider full RFC.", file=_docs_rel(spec_file, docs_dir)))
 
@@ -1190,7 +1199,8 @@ def check_scenario_traceability(docs_dir: Path) -> List[Finding]:
                 ph_m = re.search(r"^phase:\s*(\d+)", fm, re.MULTILINE)
                 if ph_m:
                     phase = int(ph_m.group(1))
-                header_lines = parts[0].count("\n") + 1 + fm.count("\n") + 1
+                # fm already contains both newlines around the frontmatter body
+                header_lines = parts[0].count("\n") + fm.count("\n")
                 body_content = ("\n" * header_lines) + parts[2]
 
         if status in ("cancelled", "rejected") or track == "micro":
@@ -1584,7 +1594,7 @@ def check_symbolic_scope(docs_dir: Path) -> List[Finding]:
             if not item:
                 continue
             marker, raw_path = item.group(1), item.group(2).strip()
-            if marker not in ("NEW", "MODIFY"):
+            if marker not in ("NEW", "MODIFY", "ADDED", "MODIFIED"):
                 continue
             if Path(raw_path).suffix not in CODE_FILE_EXTENSIONS:
                 continue
@@ -1599,6 +1609,125 @@ def check_symbolic_scope(docs_dir: Path) -> List[Finding]:
             if not has_symbol:
                 warnings.append(make_finding("KB-014", "WARN: task '%s' modifies code '%s' without a nested symbol (ADR-0029)"
                     % (spec_file.name, raw_path), file=_docs_rel(spec_file, docs_dir)))
+    return warnings
+
+
+def check_delta_specs(docs_dir: Path) -> List[Finding]:
+    """
+    Tier 1 Quality Gate (Non-blocking): validate brownfield delta-spec markers.
+
+    Rule KB-019 (ADR-0037):
+    - Canonical markers: [ADDED], [MODIFIED], [REMOVED].
+    - Legacy aliases (backward compatibility): [NEW], [MODIFY], [DELETE].
+    - Track 'micro' and statuses 'cancelled'/'rejected' are skipped.
+    - Warns if canonical and legacy markers are mixed in the same task spec.
+    - Warns on unknown file-contract markers (e.g. [UPDATE], [ADD], [CREATE]).
+    - For phase >= 33, warns if section '## 2.' has no valid delta/file contracts.
+    """
+    warnings: List[Finding] = []
+    specs_dir = docs_dir / "02_Tasks" / "Specs"
+    if not specs_dir.is_dir() and (docs_dir / "docs" / "02_Tasks" / "Specs").is_dir():
+        specs_dir = docs_dir / "docs" / "02_Tasks" / "Specs"
+    if not specs_dir.is_dir():
+        return warnings
+
+    for md_file in sorted(specs_dir.rglob("*.md")):
+        if md_file.name.startswith("TEMPLATE_"):
+            continue
+        try:
+            content = md_file.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+
+        status = "planned"
+        track = "standard"
+        phase = 0
+        body_content = content
+        if content.startswith("---"):
+            parts = content.split("---", 2)
+            if len(parts) >= 3:
+                fm = parts[1]
+                st_m = re.search(r"^status:\s*([^\s#]+)", fm, re.MULTILINE)
+                if st_m:
+                    status = st_m.group(1).strip().lower()
+                tr_m = re.search(r"^track:\s*([^\s#]+)", fm, re.MULTILINE)
+                if tr_m:
+                    track = tr_m.group(1).strip().lower()
+                ph_m = re.search(r"^phase:\s*(\d+)", fm, re.MULTILINE)
+                if ph_m:
+                    phase = int(ph_m.group(1))
+                # fm already contains both newlines around the frontmatter body
+                header_lines = parts[0].count("\n") + fm.count("\n")
+                body_content = ("\n" * header_lines) + parts[2]
+
+        if status in ("cancelled", "rejected") or track == "micro":
+            continue
+
+        rel_file = _docs_rel(md_file, docs_dir)
+        clean_body = re.sub(
+            r"```[\s\S]*?```",
+            lambda m: "\n" * m.group(0).count("\n"),
+            body_content,
+        )
+
+        sec_match = re.search(r"^##\s+2\.[^\n]*\n([\s\S]*?)(?=^##\s|\Z)", clean_body, re.MULTILINE)
+        if not sec_match:
+            if phase >= 33:
+                warnings.append(make_finding(
+                    "KB-019",
+                    f"WARN: task '{md_file.name}' (phase {phase}) is missing section '## 2.' with delta-spec contracts",
+                    file=rel_file,
+                    severity="warning",
+                    location=rel_file,
+                ))
+            continue
+
+        section = sec_match.group(1)
+        sec_offset_lines = clean_body[:sec_match.start(1)].count("\n")
+        canonical_used: Set[str] = set()
+        legacy_used: Set[str] = set()
+        unknown_found: List[Tuple[int, str]] = []
+
+        for m in DELTA_CONTRACT_LINE_RE.finditer(section):
+            marker = m.group(1).upper()
+            if marker == "X":
+                continue
+            line_no = sec_offset_lines + section[:m.start()].count("\n") + 1
+            if marker in CANONICAL_DELTA_MARKERS:
+                canonical_used.add(marker)
+            elif marker in LEGACY_DELTA_MARKERS:
+                legacy_used.add(marker)
+            else:
+                unknown_found.append((line_no, marker))
+
+        if unknown_found and (phase >= 33 or canonical_used or legacy_used):
+            for line_no, marker in unknown_found:
+                warnings.append(make_finding(
+                    "KB-019",
+                    f"WARN: task '{md_file.name}' uses non-canonical delta marker '[{marker}]' at line {line_no} (use [ADDED], [MODIFIED], or [REMOVED])",
+                    file=rel_file,
+                    severity="warning",
+                    location=f"{rel_file}:L{line_no}",
+                ))
+
+        if canonical_used and legacy_used:
+            warnings.append(make_finding(
+                "KB-019",
+                f"WARN: task '{md_file.name}' mixes canonical delta markers ({', '.join(sorted(canonical_used))}) and legacy aliases ({', '.join(sorted(legacy_used))})",
+                file=rel_file,
+                severity="warning",
+                location=rel_file,
+            ))
+
+        if phase >= 33 and not canonical_used and not legacy_used:
+            warnings.append(make_finding(
+                "KB-019",
+                f"WARN: task '{md_file.name}' (phase {phase}) has no delta-spec file contracts in section '## 2.'",
+                file=rel_file,
+                severity="warning",
+                location=rel_file,
+            ))
+
     return warnings
 
 
@@ -2472,6 +2601,7 @@ def run_linter(
     findings.extend(check_spec_quality_markers(docs_dir))
     findings.extend(check_scenario_traceability(docs_dir))
     findings.extend(check_review_contract(docs_dir))
+    findings.extend(check_delta_specs(docs_dir))
 
     for finding in findings:
         finding.location = resolve_location(finding.file, docs_dir)

@@ -1918,6 +1918,101 @@ class TestReviewContract(unittest.TestCase):
         self.assertTrue(all(f.rule_id == "KB-018" and f.severity == "error" for f in findings))
 
 
+class TestDeltaSpecs(unittest.TestCase):
+    def setUp(self):
+        self.tmp_dir = Path(tempfile.mkdtemp())
+        self.docs_dir = self.tmp_dir / "docs"
+        self.specs_dir = self.docs_dir / "02_Tasks" / "Specs" / "33_Phase"
+        self.specs_dir.mkdir(parents=True, exist_ok=True)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp_dir, ignore_errors=True)
+
+    def test_legacy_phase_passes(self):
+        c1 = "---\nid: TASK-100\ntype: task\nstatus: done\nphase: 32\n---\n## 2. Files\n* `[MODIFY]` `a.py` — fix\n"
+        c2 = "---\nid: TASK-101\ntype: task\nstatus: done\nphase: 32\n---\n# No section 2\n"
+        (self.specs_dir / "TASK-100.md").write_text(c1, encoding="utf-8")
+        (self.specs_dir / "TASK-101.md").write_text(c2, encoding="utf-8")
+        self.assertEqual(kb_lint.check_delta_specs(self.docs_dir), [])
+
+    def test_micro_track_ignored(self):
+        content = "---\nid: TASK-940\ntype: task\nstatus: planned\nphase: 33\ntrack: micro\n---\n## 2. Files\n* `[UPDATE]` `a.py`\n"
+        (self.specs_dir / "TASK-940.md").write_text(content, encoding="utf-8")
+        self.assertEqual(kb_lint.check_delta_specs(self.docs_dir), [])
+
+    def test_canonical_markers_pass(self):
+        content = (
+            "---\nid: TASK-941\ntype: task\nstatus: planned\nphase: 33\ntrack: deep\n---\n"
+            "## 2. Затрагиваемые файлы\n"
+            "* `[ADDED]` `new.py`:\n  - `func()` — add\n"
+            "* `[MODIFIED]` `old.py`:\n  - `cls.run()` — tweak\n"
+            "* `[REMOVED]` `dead.py` — drop\n"
+        )
+        (self.specs_dir / "TASK-941.md").write_text(content, encoding="utf-8")
+        self.assertEqual(kb_lint.check_delta_specs(self.docs_dir), [])
+
+    def test_homogeneous_legacy_aliases_pass(self):
+        content = (
+            "---\nid: TASK-942\ntype: task\nstatus: done\nphase: 33\ntrack: deep\n---\n"
+            "## 2. Затрагиваемые файлы\n"
+            "* `[NEW]` `new.py` — add\n"
+            "* `[MODIFY]` `old.py` — tweak\n"
+            "* `[DELETE]` `dead.py` — drop\n"
+        )
+        (self.specs_dir / "TASK-942.md").write_text(content, encoding="utf-8")
+        self.assertEqual(kb_lint.check_delta_specs(self.docs_dir), [])
+
+    def test_mixed_markers_warn(self):
+        content = (
+            "---\nid: TASK-943\ntype: task\nstatus: planned\nphase: 33\ntrack: standard\n---\n"
+            "## 2. Затрагиваемые файлы\n"
+            "* `[ADDED]` `new.py` — add\n"
+            "* `[MODIFY]` `old.py` — tweak\n"
+        )
+        (self.specs_dir / "TASK-943.md").write_text(content, encoding="utf-8")
+        findings = kb_lint.check_delta_specs(self.docs_dir)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0].rule_id, "KB-019")
+        self.assertEqual(findings[0].severity, "warning")
+
+    def test_unknown_marker_warns(self):
+        content = (
+            "---\nid: TASK-944\ntype: task\nstatus: planned\nphase: 33\ntrack: standard\n---\n"
+            "## 2. Затрагиваемые файлы\n"
+            "* `[UPDATE]` `old.py` — change\n"
+        )
+        (self.specs_dir / "TASK-944.md").write_text(content, encoding="utf-8")
+        findings = kb_lint.check_delta_specs(self.docs_dir)
+        matches = [f for f in findings if f.rule_id == "KB-019" and "UPDATE" in str(f)]
+        self.assertEqual(len(matches), 1)
+        self.assertIn("at line 9", str(matches[0]))
+        self.assertTrue(matches[0].location.endswith(":L9"))
+
+    def test_missing_contracts_phase33_warns(self):
+        content = (
+            "---\nid: TASK-945\ntype: task\nstatus: planned\nphase: 33\ntrack: standard\n---\n"
+            "## 2. Затрагиваемые файлы\n"
+            "Plain description without markers.\n"
+        )
+        (self.specs_dir / "TASK-945.md").write_text(content, encoding="utf-8")
+        findings = kb_lint.check_delta_specs(self.docs_dir)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0].rule_id, "KB-019")
+        self.assertEqual(findings[0].severity, "warning")
+
+    def test_symbolic_scope_supports_canonical_markers(self):
+        content = (
+            "---\nid: TASK-946\ntype: task\nstatus: planned\nphase: 33\ntrack: standard\n---\n"
+            "## 2. Затрагиваемые файлы\n"
+            "* `[MODIFIED]` `scripts/core.py` — no symbol\n"
+            "* `[ADDED]` `scripts/new_mod.py` — no symbol\n"
+        )
+        (self.specs_dir / "TASK-946.md").write_text(content, encoding="utf-8")
+        findings = kb_lint.check_symbolic_scope(self.docs_dir)
+        self.assertEqual(len(findings), 2)
+        self.assertTrue(all(f.rule_id == "KB-014" for f in findings))
+
+
 if __name__ == "__main__":
     unittest.main()
 

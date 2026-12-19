@@ -31,6 +31,7 @@ parent_roadmap: "[[Roadmap|Дорожная карта]]"
 | ID | Приоритет | Модуль / Файл | Описание техдолга | Задача-источник | Дата обнаружения | Статус |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | DEBT-006 | P3 | `scripts/kb_lint.py` (`_parse_review_block`, `check_review_contract`) | Находки ревью `KB-018`: пробельный `- "   "` / `evidence: "   "` при `waived`, пустой `verdict: ""` при `passed`, кавычки вокруг верхнеуровневых `status`/`track`/`phase`, `.strip("'\"")` и экранирование `\"` в блочных списках/скалярах, доп. тесты на CRLF и `verdict: PENDING` при `passed` | [[Specs/33_Wave2Completion/TASK-121-review-and-convergence-gate-kb018\|TASK-121]] | 2026-12-19 | open |
+| DEBT-007 | P3 | `scripts/kb_lint.py` (`run_linter`, `FILE_CONTRACT_RE`, `check_delta_specs`) | Находки ревью `KB-019`: `run_linter()` перезаписывает `:L<line>` в `finding.location`, `FILE_CONTRACT_RE` регистрозависим (в отличие от `KB-019`), неиспользуемая `ALL_DELTA_MARKERS`, двойной WARN при единственной неизвестной метке на `phase >= 33` | [[Specs/33_Wave2Completion/TASK-122-delta-specs-and-kb019\|TASK-122]] | 2026-12-19 | open |
 
 ---
 
