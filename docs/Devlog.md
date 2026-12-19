@@ -16,6 +16,20 @@ tags:
 > **Теги:** #devlog #journal #agent-docs-harness  
 > **Родительская заметка:** [[00_Index|00_Index]]  
 
+### [2026-12-19] — TASK-124: Сбор погашенного техдолга (DEBT-XXX) и колонка «Назначение» для артефактов
+- **Что сделано:**
+  - В `scripts/kb_release.py` добавлены `infer_artifact_purpose()`, `parse_artifact_purpose_args()` и повторяемый CLI-флаг `--artifact-purpose NAME=PURPOSE`; `inspect_release_artifacts()` заполняет поле `purpose`, `generate_release_markdown()` пишет `purpose:` в YAML frontmatter артефактов.
+  - Таблица `format_artifacts_markdown_table()` переведена на 4-колоночный формат стандарта `ADR-0034`: `Файл | Назначение | Размер | Контрольная сумма (SHA-256)`.
+  - Добавлен парсер `collect_resolved_debt()` (с корректным разбиением по неэкранированному `|` для `\|` в викиссылках `TechDebt.md`) и ключ `"debt"` в результате `find_phase_artifacts()`.
+  - Обновлён и расширен набор юнит-тестов `tests/test_kb_release.py` (добавлены тесты эвристики/CLI-переопределения назначений, парсинга `Resolved Debt` и интеграции с `find_phase_artifacts()`).
+  - Выполнено ревью (`self`, `verdict: PASS`), сверен скоуп `git diff --name-status`.
+- **Проверка:**
+  - `python -m py_compile scripts/kb_release.py`: Exit code 0.
+  - `python -m unittest tests/test_kb_release.py -v`: **30/30 OK**.
+  - `python scripts/run_tests_sandbox.py`: **274/274 OK**.
+- **Рекомендуемый следующий шаг (Ожидает команды пользователя):**
+  - Можно переходить к спецификации следующей задачи Фазы 34: `/kb-task TASK-125`.
+
 ### [2026-12-19] — Релиз v0.31.0: Завершение Фазы 33 (Quality & Evidence: KB-017, KB-018, KB-019)
 - **Что сделано:**
   - Опубликован минорный релиз `v0.31.0`, завершающий **Фазу 33** (**Завершение Волны 2 — трассировка сценариев, двухстадийное ревью и Delta-спеки**, P1; `TASK-120`–`TASK-123`, `PLAN-030`).

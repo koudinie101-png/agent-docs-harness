@@ -222,11 +222,59 @@ def detect_release_environment(repo_root: Optional[Path] = None, explicit_mode: 
     return status
 
 
-def inspect_release_artifacts(dist_dir: Path, excluded_names: Optional[Iterable[str]] = None) -> List[Dict[str, str]]:
+def infer_artifact_purpose(filename: str, purpose_map: Optional[Dict[str, str]] = None) -> str:
+    """Returns a user-friendly purpose description for a release artifact."""
+    if purpose_map:
+        if filename in purpose_map:
+            return purpose_map[filename]
+        lower_name = filename.lower()
+        for k, v in purpose_map.items():
+            if k.lower() == lower_name:
+                return v
+
+    lower = filename.lower()
+    if lower == "install.py":
+        return "Автономный установщик Docs-as-Code (Python 3 stdlib)"
+    if lower.endswith((".zip", ".tar.gz", ".tgz", ".7z")):
+        return "Архив релиза"
+    if lower.endswith((".exe", ".msi")):
+        return "Установщик Windows"
+    if lower.endswith((".dmg", ".pkg")):
+        return "Установщик macOS"
+    if lower.endswith(".apk"):
+        return "Клиент Android"
+    if lower.endswith((".appimage", ".deb", ".rpm")):
+        return "Пакет Linux"
+    return "Артефакт релиза"
+
+
+def parse_artifact_purpose_args(raw_values: Optional[List[str]]) -> Dict[str, str]:
+    """Parses repeatable CLI --artifact-purpose NAME=PURPOSE values."""
+    mapping: Dict[str, str] = {}
+    if not raw_values:
+        return mapping
+    for item in raw_values:
+        if "=" not in item:
+            raise ValueError(f"Invalid --artifact-purpose '{item}'. Expected format NAME=PURPOSE.")
+        name, purpose = item.split("=", 1)
+        name = name.strip()
+        purpose = purpose.strip()
+        if not name or not purpose:
+            raise ValueError(f"Invalid --artifact-purpose '{item}'. Expected format NAME=PURPOSE.")
+        mapping[name] = purpose
+    return mapping
+
+
+def inspect_release_artifacts(
+    dist_dir: Path,
+    excluded_names: Optional[Iterable[str]] = None,
+    purpose_map: Optional[Dict[str, str]] = None,
+) -> List[Dict[str, str]]:
     """
     Scans dist_dir, ignoring hidden files and release notes documents.
-    Calculates file size (KB / MB) and SHA-256 hash using 64 KB streaming chunks.
-    Returns list of dicts: [{"name": str, "path": str, "size": str, "sha256": str}].
+    Calculates file size (KB / MB), SHA-256 hash using 64 KB streaming chunks,
+    and user-friendly purpose description.
+    Returns list of dicts: [{"name": str, "purpose": str, "path": str, "size": str, "sha256": str}].
     """
     if not dist_dir.exists() or not dist_dir.is_dir():
         return []
@@ -256,6 +304,7 @@ def inspect_release_artifacts(dist_dir: Path, excluded_names: Optional[Iterable[
             rel_path = f"dist/{item.name}"
             artifacts.append({
                 "name": item.name,
+                "purpose": infer_artifact_purpose(item.name, purpose_map),
                 "path": rel_path,
                 "size": size_str,
                 "sha256": sha256_hash,
@@ -267,16 +316,17 @@ def inspect_release_artifacts(dist_dir: Path, excluded_names: Optional[Iterable[
 
 
 def format_artifacts_markdown_table(artifacts: List[Dict[str, str]]) -> str:
-    """Formats markdown table of release artifacts with SHA-256."""
+    """Formats markdown table of release artifacts with purpose and SHA-256."""
     if not artifacts:
         return "*В каталоге `dist/` не обнаружено скомпилированных артефактов (Source Release).*"
 
     lines = [
-        "| Файл | Размер | Контрольная сумма (SHA-256) | Расположение |",
+        "| Файл | Назначение | Размер | Контрольная сумма (SHA-256) |",
         "| :--- | :--- | :--- | :--- |",
     ]
     for art in artifacts:
-        lines.append(f"| `{art['name']}` | {art['size']} | `{art['sha256']}` | `{art['path']}` |")
+        purpose = (art.get("purpose") or infer_artifact_purpose(art["name"])).replace("|", "\\|")
+        lines.append(f"| `{art['name']}` | {purpose} | {art['size']} | `{art['sha256']}` |")
     return "\n".join(lines)
 
 
@@ -592,6 +642,58 @@ def is_adr_for_phase(
     return False
 
 
+def collect_resolved_debt(techdebt_path: Path, task_ids: Iterable[str]) -> List[Dict[str, str]]:
+    """
+    Collects resolved DEBT-XXX entries from TechDebt.md whose resolution column
+    references any task ID in task_ids. Handles escaped pipes (\\|) in wikilinks.
+    """
+    norm_ids = [t.strip() for t in task_ids if t and t.strip()]
+    if not norm_ids or not techdebt_path.is_file():
+        return []
+
+    try:
+        content = techdebt_path.read_text(encoding="utf-8")
+    except Exception:
+        return []
+
+    resolved: List[Dict[str, str]] = []
+    in_section = False
+    header_re = re.compile(r"^##\s+.*(?:resolved\s+debt|погашенн\w*\s+техническ\w*\s+долг)", re.IGNORECASE)
+    sep_re = re.compile(r"^:?-{2,}:?$")
+
+    for line in content.splitlines():
+        stripped = line.strip()
+        if not in_section:
+            if header_re.match(stripped):
+                in_section = True
+            continue
+
+        if stripped.startswith("## ") or re.match(r"^-{3,}$", stripped):
+            break
+        if not stripped.startswith("|"):
+            continue
+
+        inner = stripped[1:-1] if stripped.endswith("|") else stripped[1:]
+        cells = [c.strip().replace(r"\|", "|") for c in re.split(r"(?<!\\)\|", inner)]
+        if len(cells) < 5:
+            continue
+        if cells[0].lower() == "id" or all(sep_re.match(c) for c in cells if c):
+            continue
+
+        resolved_by = cells[4]
+        if any(re.search(rf"\b{re.escape(tid)}\b", resolved_by, re.IGNORECASE) for tid in norm_ids):
+            resolved.append({
+                "id": cells[0],
+                "priority": cells[1],
+                "module": cells[2],
+                "description": cells[3],
+                "resolved_by": resolved_by,
+                "date": cells[5] if len(cells) >= 6 else "",
+            })
+
+    return resolved
+
+
 def find_phase_artifacts(
     docs_dir: Path,
     phase_num: int,
@@ -603,11 +705,13 @@ def find_phase_artifacts(
     - tasks: Specs in docs/02_Tasks/Specs/ matching phase_num (or phases list).
     - bugs: Closed defect reports in docs/02_Tasks/Bugs/.
     - adrs: Accepted ADRs in docs/03_Decisions_ADR/ relevant to phase_num (or phases list).
+    - debt: Resolved DEBT-XXX entries in docs/02_Tasks/TechDebt.md closed by phase tasks.
     """
     result: Dict[str, List[Dict[str, str]]] = {
         "tasks": [],
         "bugs": [],
         "adrs": [],
+        "debt": [],
     }
 
     if not docs_dir.exists():
@@ -733,6 +837,10 @@ def find_phase_artifacts(
             except Exception:
                 pass
 
+    # 4. Resolved tech debt linked to phase tasks
+    techdebt_file = docs_dir / "02_Tasks" / "TechDebt.md"
+    result["debt"] = collect_resolved_debt(techdebt_file, [t["id"] for t in result["tasks"]])
+
     return result
 
 
@@ -818,8 +926,11 @@ shasum -a 256 dist/{first_art_name}
 
     frontmatter_artifacts = []
     for art in artifacts:
+        purpose_val = art.get("purpose") or infer_artifact_purpose(art["name"])
+        purpose_escaped = purpose_val.replace("\\", "\\\\").replace('"', '\\"')
         frontmatter_artifacts.append(
             f"  - name: \"{art['name']}\"\n"
+            f"    purpose: \"{purpose_escaped}\"\n"
             f"    path: \"{art['path']}\"\n"
             f"    size: \"{art['size']}\"\n"
             f"    sha256: \"{art['sha256']}\""
@@ -1211,6 +1322,7 @@ def main() -> int:
     parser.add_argument("--summary", type=str, default="", help="Executive summary text")
     parser.add_argument("--quick-install", type=str, default=None, help="Custom instructions or command for Quick Install block")
     parser.add_argument("--prev-tag", type=str, default=None, help="Previous release tag for Full Changelog diff URL (default: auto-detected)")
+    parser.add_argument("--artifact-purpose", action="append", default=None, metavar="NAME=PURPOSE", help="Override purpose description for a release artifact (repeatable)")
     parser.add_argument("--mode", choices=["auto", "github", "local-only"], default="auto", help="Release publication mode (default: auto)")
     parser.add_argument("--require-github", action="store_true", help="Fail if GitHub Release mode cannot be used for a GitHub-hosted repository")
     parser.add_argument("--dry-run", action="store_true", help="Print release markdown to stdout without writing")
@@ -1292,9 +1404,15 @@ def main() -> int:
             print(f"❌ ERROR: {b_msg}", file=sys.stderr)
         return 1
 
+    try:
+        purpose_map = parse_artifact_purpose_args(args.artifact_purpose)
+    except ValueError as e:
+        print(f"❌ Error: {e}", file=sys.stderr)
+        return 1
+
     custom_notes_name = Path(args.notes_output).name if args.notes_output else None
     excluded = {custom_notes_name} if custom_notes_name else None
-    artifacts = inspect_release_artifacts(dist_path, excluded_names=excluded)
+    artifacts = inspect_release_artifacts(dist_path, excluded_names=excluded, purpose_map=purpose_map)
     phase_data = find_phase_artifacts(
         docs_path,
         phase_num,

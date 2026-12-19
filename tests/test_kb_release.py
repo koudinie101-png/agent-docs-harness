@@ -94,13 +94,115 @@ class TestKbRelease(unittest.TestCase):
         # Non-empty
         sample_artifacts = [{
             "name": "pkg.zip",
+            "purpose": "Архив релиза",
             "path": "dist/pkg.zip",
             "size": "1.50 MB",
             "sha256": "abcdef1234567890",
         }]
         table = kb_release.format_artifacts_markdown_table(sample_artifacts)
-        self.assertIn("| `pkg.zip` | 1.50 MB | `abcdef1234567890` | `dist/pkg.zip` |", table)
+        self.assertIn("| Файл | Назначение | Размер | Контрольная сумма (SHA-256) |", table)
+        self.assertIn("| `pkg.zip` | Архив релиза | 1.50 MB | `abcdef1234567890` |", table)
         self.assertIn("Контрольная сумма (SHA-256)", table)
+
+        # Fallback inference when purpose key is omitted
+        table_inferred = kb_release.format_artifacts_markdown_table([{
+            "name": "install.py",
+            "path": "dist/install.py",
+            "size": "200.0 KB",
+            "sha256": "deadbeef",
+        }])
+        self.assertIn("Автономный установщик Docs-as-Code", table_inferred)
+
+    def test_artifact_purpose_inference_and_cli_override(self):
+        self.assertEqual(
+            kb_release.infer_artifact_purpose("install.py"),
+            "Автономный установщик Docs-as-Code (Python 3 stdlib)",
+        )
+        self.assertEqual(kb_release.infer_artifact_purpose("bundle.tar.gz"), "Архив релиза")
+        self.assertEqual(kb_release.infer_artifact_purpose("setup.exe"), "Установщик Windows")
+        self.assertEqual(kb_release.infer_artifact_purpose("client.apk"), "Клиент Android")
+        self.assertEqual(kb_release.infer_artifact_purpose("unknown.bin"), "Артефакт релиза")
+
+        parsed = kb_release.parse_artifact_purpose_args(["custom.bin=Сервис синхронизации"])
+        self.assertEqual(parsed, {"custom.bin": "Сервис синхронизации"})
+        self.assertEqual(kb_release.infer_artifact_purpose("custom.bin", parsed), "Сервис синхронизации")
+        self.assertEqual(kb_release.infer_artifact_purpose("CUSTOM.BIN", parsed), "Сервис синхронизации")
+
+        with self.assertRaises(ValueError):
+            kb_release.parse_artifact_purpose_args(["missing_separator"])
+        with self.assertRaises(ValueError):
+            kb_release.parse_artifact_purpose_args(["=empty_name"])
+
+        dist_dir = self.test_root / "dist_purpose"
+        dist_dir.mkdir()
+        (dist_dir / "install.py").write_bytes(b"print('hi')")
+        (dist_dir / "custom.bin").write_bytes(b"data")
+        artifacts = kb_release.inspect_release_artifacts(dist_dir, purpose_map=parsed)
+        by_name = {a["name"]: a["purpose"] for a in artifacts}
+        self.assertEqual(by_name["install.py"], "Автономный установщик Docs-as-Code (Python 3 stdlib)")
+        self.assertEqual(by_name["custom.bin"], "Сервис синхронизации")
+
+    def test_collect_resolved_debt_and_escaped_pipes(self):
+        techdebt_path = self.test_root / "TechDebt.md"
+        # Missing file returns []
+        self.assertEqual(kb_release.collect_resolved_debt(techdebt_path, ["TASK-109"]), [])
+
+        techdebt_path.write_text(
+            """# TechDebt
+
+## 📋 Открытый технический долг (Active P3 Debt)
+
+| ID | Приоритет | Модуль / Файл | Описание техдолга | Задача-источник | Дата обнаружения | Статус |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| DEBT-099 | P3 | `scripts/a.py` | Open item | [[Specs/28/TASK-109\\|TASK-109]] | 2026-10-25 | open |
+
+## ✅ Погашенный технический долг (Resolved Debt)
+
+| ID | Приоритет | Модуль / Файл | Описание техдолга | Задача погашения | Дата закрытия |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| DEBT-004 | P3 | `scripts/kb_lint.py` | SARIF line numbers | [[Specs/28_GateHygiene/TASK-109-debt004-decision\\|TASK-109]] | 2026-10-25 |
+| DEBT-005 | P3 | `tests/` | Sandbox runner | [[Specs/28_GateHygiene/TASK-104-sandbox-test-runner\\|TASK-104]] | 2026-10-25 |
+
+---
+""",
+            encoding="utf-8",
+        )
+
+        # Empty task_ids returns []
+        self.assertEqual(kb_release.collect_resolved_debt(techdebt_path, []), [])
+
+        found = kb_release.collect_resolved_debt(techdebt_path, ["TASK-109"])
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0]["id"], "DEBT-004")
+        self.assertEqual(found[0]["priority"], "P3")
+        self.assertEqual(found[0]["date"], "2026-10-25")
+        self.assertIn("TASK-109", found[0]["resolved_by"])
+        # Active P3 Debt row must not be included
+        self.assertNotIn("DEBT-099", [d["id"] for d in found])
+
+        # Word-boundary protection: TASK-10 must not match TASK-109/TASK-104
+        self.assertEqual(kb_release.collect_resolved_debt(techdebt_path, ["TASK-10"]), [])
+
+    def test_find_phase_artifacts_includes_debt(self):
+        docs_dir = self.test_root / "docs_debt"
+        specs_dir = docs_dir / "02_Tasks" / "Specs" / "28_GateHygiene"
+        specs_dir.mkdir(parents=True)
+        (specs_dir / "TASK-109-debt004.md").write_text(
+            "---\nid: TASK-109\ntitle: Close DEBT-004\nphase: 28\nstatus: done\n---\n# TASK-109",
+            encoding="utf-8",
+        )
+        (docs_dir / "02_Tasks" / "TechDebt.md").write_text(
+            """## ✅ Погашенный технический долг (Resolved Debt)
+
+| ID | Приоритет | Модуль / Файл | Описание техдолга | Задача погашения | Дата закрытия |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| DEBT-004 | P3 | `scripts/kb_lint.py` | SARIF | [[Specs/28_GateHygiene/TASK-109-debt004\\|TASK-109]] | 2026-10-25 |
+| DEBT-001 | P3 | `rules/AGENTS_CORE.md` | Numbering | [[Specs/26_TechDebt/TASK-100\\|TASK-100]] | 2026-10-18 |
+""",
+            encoding="utf-8",
+        )
+        found = kb_release.find_phase_artifacts(docs_dir, phase_num=28)
+        self.assertEqual([d["id"] for d in found["debt"]], ["DEBT-004"])
 
     def test_parse_frontmatter(self):
         content = """---
@@ -212,6 +314,7 @@ status: done
         self.assertIn("mode: \"github\"", md)
         self.assertIn("github_release_url: \"https://github.com/myorg/myproject/releases/tag/v1.0.0\"", md)
         self.assertIn("Custom summary text", md)
+        self.assertIn("purpose: \"Архив релиза\"", md)
         self.assertIn("[[../Specs/TASK-001|TASK-001]]: Cool Task.", md)
         self.assertIn("1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef", md)
 

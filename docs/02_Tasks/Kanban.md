@@ -17,9 +17,9 @@ kanban-plugin: basic
 
 ## ⏳ В работе (In Progress)
 
-- [ ] [[Specs/34_TwoTierReleaseNotes/TASK-124-debt-collector-and-artifact-purpose|TASK-124]]: Сбор погашенного техдолга (`DEBT-XXX`) и колонка «Назначение» для артефактов (`scripts/kb_release.py`) #task #phase34 #wave-2 #release-notes
-
 ## ✅ Готово (Done)
+
+- [x] [[Specs/34_TwoTierReleaseNotes/TASK-124-debt-collector-and-artifact-purpose|TASK-124]]: Сбор погашенного техдолга (`DEBT-XXX`) и колонка «Назначение» для артефактов (`scripts/kb_release.py`) (2026-12-19) #task #phase34 #wave-2 #release-notes
 
 - [x] [[Plans/PLAN-030-wave-2-completion-evidence-review-and-deltas|План: Фаза 33 — Завершение Волны 2: трассировка сценариев, двухстадийное ревью и Delta-спеки (P1)]] (2026-12-19) #plan #phase33 #wave-2 #test-traceability #review-gate #delta-specs
 

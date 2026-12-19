@@ -1,7 +1,7 @@
 ---
 id: TASK-124
 title: "Сбор погашенного техдолга (DEBT-XXX) и колонка «Назначение» для артефактов"
-status: planned
+status: done
 type: task
 phase: 34
 track: standard
@@ -18,17 +18,21 @@ tags:
   - release-notes
   - kb-release
 review:
-  status: pending
+  status: passed
   reviewer: self
-  verdict: PENDING
-  evidence: []
+  verdict: PASS
+  evidence:
+    - "python -m py_compile scripts/kb_release.py -> Exit 0"
+    - "python -m unittest tests/test_kb_release.py -v -> 30/30 OK"
+    - "python scripts/run_tests_sandbox.py -> 274/274 OK"
+    - "git diff --name-status matches TASK-124 scope: scripts/kb_release.py, tests/test_kb_release.py"
   deviations: []
 kanban: "[[../../Kanban|Канбан-доска]]"
 ---
 
 # 🛠️ Спецификация: TASK-124 — Сбор погашенного техдолга (`DEBT-XXX`) и колонка «Назначение» для артефактов
 
-> **ID:** TASK-124 | **Статус:** К реализации | **Трек:** `standard`  
+> **ID:** TASK-124 | **Статус:** Выполнено | **Трек:** `standard`  
 > **План:** [[../../Plans/PLAN-031-two-tier-user-centric-release-notes|PLAN-031]] | **Канбан:** [[../../Kanban|Канбан-доска]]  
 > **Нормативная база:** [[../../../03_Decisions_ADR/ADR-0034-user-centric-release-notes-and-collapsible-audit-standard|ADR-0034]], [[../../../03_Decisions_ADR/ADR-0001-zero-dependencies-python-stdlib|ADR-0001]]
 
@@ -104,22 +108,22 @@ kanban: "[[../../Kanban|Канбан-доска]]"
 5. Вернуть список словарей с ключами `id`, `priority`, `module`, `description`, `resolved_by`, `date` (если 6-я колонка есть).
 
 ## 4. План верификации (Verification Plan)
-- [ ] Сборка: `python -m py_compile scripts/kb_release.py`
-- [ ] Автотесты: `python -m unittest tests/test_kb_release.py` (100% pass)
-- [ ] Регрессия: `python scripts/run_tests_sandbox.py` (без новых падений)
-- [ ] Линт БЗ: `python scripts/kb_lint.py --path docs` (Exit code 0)
+- [x] Сборка: `python -m py_compile scripts/kb_release.py` (Exit code 0)
+- [x] Автотесты: `python -m unittest tests/test_kb_release.py` (30/30 OK)
+- [x] Регрессия: `python scripts/run_tests_sandbox.py` (274/274 OK)
+- [x] Линт БЗ: `python scripts/kb_lint.py --path docs` (Exit code 0)
 
 ### Матрица трассировки «Сценарий → Тест»
 | Сценарий (Acceptance Scenario) | Проверяющий тест / команда | Статус |
 | :--- | :--- | :--- |
-| Таблица артефактов содержит 4 колонки с «Назначение» (и empty-fallback сохранён) | `TestKbRelease.test_format_artifacts_markdown_table` | [ ] |
-| Автоопределение назначения для `install.py`/архивов и переопределение через `--artifact-purpose` | `TestKbRelease.test_artifact_purpose_inference_and_cli_override` | [ ] |
-| `collect_resolved_debt()` парсит `Resolved Debt` с экранированными `\|`, фильтрует по `task_ids` и безопасно обрабатывает отсутствие файла | `TestKbRelease.test_collect_resolved_debt_and_escaped_pipes` | [ ] |
-| `find_phase_artifacts()` возвращает ключ `debt` с погашенным техдолгом текущей фазы | `TestKbRelease.test_find_phase_artifacts_includes_debt` | [ ] |
-| `generate_release_markdown()` пишет `purpose:` в YAML frontmatter артефактов | `TestKbRelease.test_generate_release_markdown` | [ ] |
+| Таблица артефактов содержит 4 колонки с «Назначение» (и empty-fallback сохранён) | `TestKbRelease.test_format_artifacts_markdown_table` | [x] |
+| Автоопределение назначения для `install.py`/архивов и переопределение через `--artifact-purpose` | `TestKbRelease.test_artifact_purpose_inference_and_cli_override` | [x] |
+| `collect_resolved_debt()` парсит `Resolved Debt` с экранированными `\|`, фильтрует по `task_ids` и безопасно обрабатывает отсутствие файла | `TestKbRelease.test_collect_resolved_debt_and_escaped_pipes` | [x] |
+| `find_phase_artifacts()` возвращает ключ `debt` с погашенным техдолгом текущей фазы | `TestKbRelease.test_find_phase_artifacts_includes_debt` | [x] |
+| `generate_release_markdown()` пишет `purpose:` в YAML frontmatter артефактов | `TestKbRelease.test_generate_release_markdown` | [x] |
 
 ## 5. Критерии готовности (DoD)
-- [ ] Код написан строго по ТЗ без заглушек и без изменения раскладки `generate_release_markdown()` / `generate_public_release_notes()` (скоуп `TASK-125`).
-- [ ] Все пункты Плана верификации и матрицы трассировки пройдены.
-- [ ] Блок `review:` заполнен по итогам проверки, статус обновлён в ТЗ (`done`), Канбане (`Done`) и Дорожной карте (`[x]`).
-- [ ] Запись добавлена в `Devlog.md`.
+- [x] Код написан строго по ТЗ без заглушек и без изменения раскладки `generate_release_markdown()` / `generate_public_release_notes()` (скоуп `TASK-125`).
+- [x] Все пункты Плана верификации и матрицы трассировки пройдены.
+- [x] Блок `review:` заполнен по итогам проверки, статус обновлён в ТЗ (`done`), Канбане (`Done`) и Дорожной карте (`[x]`).
+- [x] Запись добавлена в `Devlog.md`.
