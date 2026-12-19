@@ -32,6 +32,7 @@ parent_roadmap: "[[Roadmap|Дорожная карта]]"
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | DEBT-006 | P3 | `scripts/kb_lint.py` (`_parse_review_block`, `check_review_contract`) | Находки ревью `KB-018`: пробельный `- "   "` / `evidence: "   "` при `waived`, пустой `verdict: ""` при `passed`, кавычки вокруг верхнеуровневых `status`/`track`/`phase`, `.strip("'\"")` и экранирование `\"` в блочных списках/скалярах, доп. тесты на CRLF и `verdict: PENDING` при `passed` | [[Specs/33_Wave2Completion/TASK-121-review-and-convergence-gate-kb018\|TASK-121]] | 2026-12-19 | open |
 | DEBT-007 | P3 | `scripts/kb_lint.py` (`run_linter`, `FILE_CONTRACT_RE`, `check_delta_specs`) | Находки ревью `KB-019`: `run_linter()` перезаписывает `:L<line>` в `finding.location`, `FILE_CONTRACT_RE` регистрозависим (в отличие от `KB-019`), неиспользуемая `ALL_DELTA_MARKERS`, двойной WARN при единственной неизвестной метке на `phase >= 33` | [[Specs/33_Wave2Completion/TASK-122-delta-specs-and-kb019\|TASK-122]] | 2026-12-19 | open |
+| DEBT-008 | P3 | `docs/00_Templates/TEMPLATE_ONBOARDING.md`, `templates/TEMPLATE_ONBOARDING.md` | Шаблон онбординга для новых проектов ещё не упоминает `KB-017`–`KB-019` (в `TASK-123` обновлён только `docs/Onboarding.md` репозитория; учитывать бюджет `<= 5000` байт в `test_16`) | [[Specs/33_Wave2Completion/TASK-123-skills-rules-living-spec-and-e2e\|TASK-123]] | 2026-12-19 | open |
 
 ---
 

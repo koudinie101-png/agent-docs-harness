@@ -14,7 +14,7 @@ Use when the user runs `/kb-complete <TASK-XXX | BUG-XXX>` after all verificatio
 
 ## Procedure
 1. **Update Target Status:**
-   - **Task (`TASK-XXX`):** In `docs/02_Tasks/Specs/<Phase>/TASK-XXX-<slug>.md`: set frontmatter `status: done`, `updated: <YYYY-MM-DD>`, and header `> **Статус:** Выполнено (Режим 3)`.
+   - **Task (`TASK-XXX`):** In `docs/02_Tasks/Specs/<Phase>/TASK-XXX-<slug>.md`: set frontmatter `status: done`, `updated: <YYYY-MM-DD>`, and header `> **Статус:** Выполнено (Режим 3)`. For `phase >= 33` (`standard`/`deep`): mark all scenario-matrix rows `[x]` (`KB-017`), compare `git diff --name-status` against `## 2.` (`KB-018`), record `review:` (`verdict`, `evidence`, `deviations`; `deep` forbids `reviewer: self`).
    - **Defect (`BUG-XXX`):** In `docs/02_Tasks/Bugs/BUG-XXX-<slug>.md`: set frontmatter `status: fixed`, `fixed_in: "<target_release>"`, `updated: <YYYY-MM-DD>`, and header `> **Статус:** [fixed]`. If `target_release` is empty, use current active version from `SPEC.md` / `Roadmap.md`.
 2. **Update Kanban:**
    - Move target card from `## ⏳ В работе (In Progress)` to `## ✅ Готово (Done)` in `docs/02_Tasks/Kanban.md` with completion date `(YYYY-MM-DD)`.
@@ -26,7 +26,7 @@ Use when the user runs `/kb-complete <TASK-XXX | BUG-XXX>` after all verificatio
      * For tasks: `- **Рекомендуемый следующий шаг (Ожидает команды пользователя):** \`<next command>\`.`
      * For bugs: note resolution via TDD with link to regression test.
 5. **Living Spec Sync:**
-   - If task or fix modified public CLI flags, APIs, or system architecture: update `SPEC.md` and `README.md` in that same session.
+   - If task or fix modified public CLI flags, APIs, or system architecture: update `SPEC.md` and `README.md` in that same session (use task `[ADDED]`/`[MODIFIED]`/`[REMOVED]` deltas as the checklist, `KB-019`).
 6. **Tech Debt Migration (DEBT-XXX):**
    - In `docs/02_Tasks/TechDebt.md`, for a task tagged `#techdebt`, move its resolved `DEBT-XXX` row from `## 📋 Открытый технический долг (Active P3 Debt)` to `## ✅ Погашенный технический долг (Resolved Debt)` with a link `[[Specs/.../TASK-XXX|TASK-XXX]]`.
 7. **Defect Loop Reflection:**

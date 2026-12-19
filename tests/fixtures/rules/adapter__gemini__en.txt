@@ -21,6 +21,6 @@
 10. **Traceable Backlog Tags & Benchmark Persistence:** Annotate deferred items as `// ROADMAP-<ID>` or `// DEBT-XXX` (never hanging TODOs); verify benchmarks with >= 3 runs.
 11. **Plain-Language Contract (User Is Not a Developer):** Lead with the outcome, gloss or drop jargon ("миграция — разовое изменение структуры базы"), explain failures as cause -> fix, offer options with consequences; deep detail is optional.
 12. **Right-Sizing Matrix:** Classify work as `micro` (≤ 30 LOC, ≤ 2 files), `standard` (default), or `deep` (`architecture`, `security`, `migration`, `public-api`). `KB-020` warns (non-blocking) if deep tasks lack `parent_plan` or deep plans lack `research_basis`/`basis_note`.
-13. **Spec Quality Gate & Clarification Markers:** Never invent ambiguous requirements; flag open questions as `[NEEDS CLARIFICATION: <question>]`. KB-016 blocks implementation and completion if unresolved markers exist.
+13. **Spec Quality Gate & Wave 2 Evidence:** Never invent ambiguous requirements; flag open questions as `[NEEDS CLARIFICATION: <question>]` (`KB-016` blocks implementation/completion). For `phase >= 33` (`standard`/`deep`): complete scenario-to-test matrix (`KB-017`), `review:` + `git diff` convergence (`KB-018`; `deep` requires `human`/`independent`), and `[ADDED]`/`[MODIFIED]`/`[REMOVED]` deltas (`KB-019`).
 
 Skills: `/kb-plan` `/kb-task` `/kb-implement` `/kb-complete` `/kb-bug` `/kb-triage` `/kb-adr` `/kb-research` `/kb-release` `/kb-lint`

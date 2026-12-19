@@ -422,7 +422,7 @@ tags:
 
 ---
 
-## Фаза 33: Завершение Волны 2 — трассировка сценариев, двухстадийное ревью и Delta-спеки (P1) — 📋 Запланирована
+## Фаза 33: Завершение Волны 2 — трассировка сценариев, двухстадийное ревью и Delta-спеки (P1) — ✅ Завершена
 **Цель:** Полностью закрыть стандарт `ADR-0037` (Quality & Evidence): внедрить матрицу трассировки «сценарий → тест» (`KB-017`), двухстадийную приёмку со сверкой `git diff` (`KB-018`), канонические Delta-спеки `[ADDED] / [MODIFIED] / [REMOVED]` (`KB-019`), синхронизировать скиллы и пересобрать монолит `install.py`.  
 **Первоисточник плана:** [[Plans/PLAN-030-wave-2-completion-evidence-review-and-deltas|PLAN-030]]  
 **Нормативная база:** [[../04_Research/RESEARCH-031-wave-2-quality-and-evidence-architecture|RESEARCH-031]], [[../03_Decisions_ADR/ADR-0037-wave-2-quality-and-evidence-standard|ADR-0037]]
@@ -430,7 +430,7 @@ tags:
 - [x] [[Specs/33_Wave2Completion/TASK-120-scenario-test-traceability-and-kb017|TASK-120]]: Матрица трассировки «сценарий → тест» (`KB-017`) в шаблонах задач и `scripts/kb_lint.py` (2026-12-15).
 - [x] [[Specs/33_Wave2Completion/TASK-121-review-and-convergence-gate-kb018|TASK-121]]: Двухстадийная приёмка и Convergence Gate (`KB-018`) — блок `review:` в шаблонах и `scripts/kb_lint.py` (2026-12-19).
 - [x] [[Specs/33_Wave2Completion/TASK-122-delta-specs-and-kb019|TASK-122]]: Delta-спеки для brownfield (`KB-019`) — `[ADDED] / [MODIFIED] / [REMOVED]` в шаблонах и `scripts/kb_lint.py` (2026-12-19).
-- [ ] [[Specs/33_Wave2Completion/TASK-123-skills-rules-living-spec-and-e2e|TASK-123]]: Синхронизация скиллов, `rules/AGENTS_CORE.md`, `Onboarding.md`, сборка `install.py`, Living Spec и E2E-тесты.
+- [x] [[Specs/33_Wave2Completion/TASK-123-skills-rules-living-spec-and-e2e|TASK-123]]: Синхронизация скиллов, `rules/AGENTS_CORE.md`, `Onboarding.md`, сборка `install.py`, Living Spec и E2E-тесты (2026-12-19).
 
 ---
 

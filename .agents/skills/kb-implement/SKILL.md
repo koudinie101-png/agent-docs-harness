@@ -25,5 +25,5 @@ Use on `/kb-implement <TASK-XXX | BUG-XXX>`.
 3. **Execute Implementation:**
    - **`TASK-XXX`:** Edit only listed files/symbols; locate code by symbol names, never line numbers (ADR-0029); keep Zero Dependencies.
    - **`BUG-XXX` (TDD Pipeline):** **RED** (failing `regression_test`) -> **GREEN** (minimal fix passes) -> **REFACTOR** (full suite passes).
-4. **Verify:** Run build, tests (`python -m unittest discover -s tests`), and `python scripts/kb_lint.py --path docs` (Exit code 0).
+4. **Verify:** Run build, tests (`python -m unittest discover -s tests`), and `python scripts/kb_lint.py --path docs` (Exit code 0). Check scenario matrix (`KB-017`) and compare `git diff --name-status` against spec scope (`KB-018`; `deep` requires `reviewer: human | independent`).
 5. **Auto-Complete & Stop:** Execute `/kb-complete <TASK-XXX | BUG-XXX>`, then STOP calling tools and yield control.

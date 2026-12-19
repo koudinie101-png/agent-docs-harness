@@ -10,13 +10,13 @@ kanban-plugin: basic
 
 ## 📥 Бэклог (Backlog)
 
-- [ ] [[Plans/PLAN-030-wave-2-completion-evidence-review-and-deltas|План: Фаза 33 — Завершение Волны 2: трассировка сценариев, двухстадийное ревью и Delta-спеки (P1)]] #plan #phase33 #wave-2 #test-traceability #review-gate #delta-specs
-
 ## ⏳ В работе (In Progress)
 
-- [ ] [[Specs/33_Wave2Completion/TASK-123-skills-rules-living-spec-and-e2e|TASK-123]]: Синхронизация скиллов, правил, Living Spec и E2E-тесты доставки (Финал Фазы 33) #task #phase33 #wave-2 #skills #rules #living-spec #e2e
-
 ## ✅ Готово (Done)
+
+- [x] [[Plans/PLAN-030-wave-2-completion-evidence-review-and-deltas|План: Фаза 33 — Завершение Волны 2: трассировка сценариев, двухстадийное ревью и Delta-спеки (P1)]] (2026-12-19) #plan #phase33 #wave-2 #test-traceability #review-gate #delta-specs
+
+- [x] [[Specs/33_Wave2Completion/TASK-123-skills-rules-living-spec-and-e2e|TASK-123]]: Синхронизация скиллов, правил, Living Spec и E2E-тесты доставки (Финал Фазы 33) (2026-12-19) #task #phase33 #wave-2 #skills #rules #living-spec #e2e
 
 - [x] [[Specs/33_Wave2Completion/TASK-122-delta-specs-and-kb019|TASK-122]]: Delta-спеки для brownfield (`KB-019`) (2026-12-19) #task #phase33 #wave-2 #delta-specs #lint
 

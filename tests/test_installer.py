@@ -3185,6 +3185,54 @@ class TestAgentDocsHarness(unittest.TestCase):
             self.assertIn("Right-Sizing", updated_onb_tpl)
             self.assertIn("Spec Quality Gate", updated_onb_tpl)
 
+    def test_41_phase33_wave2_completion_delivery(self):
+        """E2E: installer delivers KB-017/KB-018/KB-019 templates, linter, skills, and AGENTS.md (TASK-123)."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            target = Path(tmp_dir) / "Phase33App"
+            res = subprocess.run(
+                [
+                    sys.executable,
+                    str(REPO_ROOT / "install.py"),
+                    "--target-dir", str(target),
+                    "--name", "Phase33App",
+                    "--stack", "python",
+                    "--agent", "all",
+                    "--doc-lang", "ru",
+                    "--git", "none",
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(res.returncode, 0, f"install.py failed:\n{res.stdout}\n{res.stderr}")
+
+            task_tpl = (target / "docs" / "00_Templates" / "TEMPLATE_TASK.md").read_text(encoding="utf-8")
+            self.assertIn("Матрица трассировки", task_tpl)
+            self.assertIn("review:", task_tpl)
+            for marker in ("[ADDED]", "[MODIFIED]", "[REMOVED]"):
+                self.assertIn(marker, task_tpl)
+
+            deployed_lint = (target / "scripts" / "kb_lint.py").read_text(encoding="utf-8")
+            self.assertIn("def check_scenario_traceability", deployed_lint)
+            self.assertIn("def check_review_contract", deployed_lint)
+            self.assertIn("def check_delta_specs", deployed_lint)
+
+            skills_dir = target / ".agents" / "skills"
+            kb_task = (skills_dir / "kb-task" / "SKILL.md").read_text(encoding="utf-8")
+            kb_impl = (skills_dir / "kb-implement" / "SKILL.md").read_text(encoding="utf-8")
+            kb_comp = (skills_dir / "kb-complete" / "SKILL.md").read_text(encoding="utf-8")
+            for rule in ("KB-017", "KB-018", "KB-019"):
+                self.assertIn(rule, kb_task)
+                self.assertIn(rule, kb_comp)
+            self.assertIn("KB-017", kb_impl)
+            self.assertIn("KB-018", kb_impl)
+            self.assertIn("git diff --name-status", kb_impl)
+            self.assertIn("git diff --name-status", kb_comp)
+
+            agents_md = (target / "AGENTS.md").read_text(encoding="utf-8")
+            for rule in ("KB-017", "KB-018", "KB-019"):
+                self.assertIn(rule, agents_md)
+
 
 if __name__ == "__main__":
     unittest.main()

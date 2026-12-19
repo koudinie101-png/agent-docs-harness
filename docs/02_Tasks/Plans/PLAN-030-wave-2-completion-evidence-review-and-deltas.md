@@ -1,13 +1,13 @@
 ---
 id: PLAN-030
 title: "Завершение Волны 2: трассировка сценариев, двухстадийное ревью и Delta-спеки (Фаза 33, P1)"
-status: accepted
+status: completed
 type: plan
 phase: 33
 track: deep
 research_basis: "[[../../04_Research/RESEARCH-031-wave-2-quality-and-evidence-architecture|RESEARCH-031]]"
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-19
 tags:
   - plan
   - phase33
@@ -22,7 +22,7 @@ kanban: "[[../Kanban|Канбан-доска]]"
 
 # 📋 План: PLAN-030 — Завершение Волны 2: трассировка сценариев, двухстадийное ревью и Delta-спеки (Фаза 33, P1)
 
-> **ID:** PLAN-030 | **Статус:** Согласовано (Accepted) | **Фаза:** 33  
+> **ID:** PLAN-030 | **Статус:** Завершено (Completed) | **Фаза:** 33  
 > **Спецификация:** [[../../SPEC|SPEC.md]] | **Канбан:** [[../Kanban|Канбан-доска]]  
 > **Нормативная база:** [[../../03_Decisions_ADR/ADR-0037-wave-2-quality-and-evidence-standard|ADR-0037: Стандарт Quality & Evidence]]  
 > **Исследовательская база:** [[../../04_Research/RESEARCH-031-wave-2-quality-and-evidence-architecture|RESEARCH-031: Инженерная архитектура Волны 2]]  
@@ -83,10 +83,10 @@ flowchart LR
 ---
 
 ## 4. Декомпозиция задач (Task Breakdown)
-- [ ] `TASK-120`: Матрица трассировки «сценарий → тест» (`KB-017`) — таблица сценариев в `TEMPLATE_TASK.md` (`docs/00_Templates/` + `templates/`), проверка `KB-017` в `scripts/kb_lint.py` (WARN для `standard`, ERROR для `deep` при незакрытых сценариях, скоуп `phase >= 33`) и юнит-тесты.
-- [ ] `TASK-121`: Двухстадийная приёмка и Convergence Gate (`KB-018`) — блок `review:` в `TEMPLATE_TASK.md`, валидация `KB-018` в `scripts/kb_lint.py` (структура `review:`, запрет `reviewer: self` для `deep`) и юнит-тесты.
-- [ ] `TASK-122`: Delta-спеки для brownfield (`KB-019`) — переход на `[ADDED] / [MODIFIED] / [REMOVED]` в шаблонах (с поддержкой `[NEW] / [MODIFY] / [DELETE]`), правило `KB-019` в `scripts/kb_lint.py` и юнит-тесты.
-- [ ] `TASK-123`: Синхронизация скиллов (`/kb-task`, `/kb-implement`, `/kb-complete`), правил `rules/AGENTS_CORE.md`, `docs/Onboarding.md`, сборка `install.py`, актуализация Living Spec и E2E-тесты доставки.
+- [x] `TASK-120`: Матрица трассировки «сценарий → тест» (`KB-017`) — таблица сценариев в `TEMPLATE_TASK.md` (`docs/00_Templates/` + `templates/`), проверка `KB-017` в `scripts/kb_lint.py` (WARN для `standard`, ERROR для `deep` при незакрытых сценариях, скоуп `phase >= 33`) и юнит-тесты.
+- [x] `TASK-121`: Двухстадийная приёмка и Convergence Gate (`KB-018`) — блок `review:` в `TEMPLATE_TASK.md`, валидация `KB-018` в `scripts/kb_lint.py` (структура `review:`, запрет `reviewer: self` для `deep`) и юнит-тесты.
+- [x] `TASK-122`: Delta-спеки для brownfield (`KB-019`) — переход на `[ADDED] / [MODIFIED] / [REMOVED]` в шаблонах (с поддержкой `[NEW] / [MODIFY] / [DELETE]`), правило `KB-019` в `scripts/kb_lint.py` и юнит-тесты.
+- [x] `TASK-123`: Синхронизация скиллов (`/kb-task`, `/kb-implement`, `/kb-complete`), правил `rules/AGENTS_CORE.md`, `docs/Onboarding.md`, сборка `install.py`, актуализация Living Spec и E2E-тесты доставки.
 
 ---
 

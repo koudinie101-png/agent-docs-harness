@@ -89,6 +89,7 @@ All project knowledge, task tracking, and architectural decisions are maintained
     - Speculating or inventing ambiguous requirements is strictly prohibited (Zero Speculation Invariant).
     - Unresolved architectural choices or questions must be explicitly annotated as `[NEEDS CLARIFICATION: <question>]`.
     - Mechanized by `KB-016`: emits `WARN` in `planned`/`draft`/`proposed`, blocks (`ERROR`) in `in-progress`/`done`/`fixed` (`cancelled`/`rejected` ignored). `/kb-implement` immediately yields control (Stop & Yield) upon encountering open markers.
+    - Completion evidence (`phase >= 33`, non-`micro`): scenario-to-test matrix (`KB-017`, `ERROR` on `deep`, `WARN` on `standard`), two-stage `review:` block with `git diff --name-status` scope convergence in `/kb-complete` (`KB-018`, `deep` forbids `reviewer: self`), and canonical `[ADDED]`/`[MODIFIED]`/`[REMOVED]` delta markers (`KB-019`, legacy aliases `[NEW]`/`[MODIFY]`/`[DELETE]` compatible).
 
 ---
 

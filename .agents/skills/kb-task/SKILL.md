@@ -9,7 +9,7 @@ Use on `/kb-task <name>` or when starting Mode 2.
 
 ## 🚨 Constraints
 * **READ-ONLY:** Modifying/creating code is STRICTLY PROHIBITED.
-* **Exact Contracts:** Mark `[NEW]`, `[MODIFY]`, `[DELETE]`; use nested symbols (`Class.method()`), never line numbers (ADR-0029).
+* **Exact Contracts:** Mark `[ADDED]`, `[MODIFIED]`, `[REMOVED]` (`KB-019`; aliases `[NEW]`/`[MODIFY]`/`[DELETE]` compatible); use nested symbols (`Class.method()`), never line numbers (ADR-0029).
 * **Zero Speculation:** Never guess unclear requirements; insert `[NEEDS CLARIFICATION: <question>]`.
 
 ## Procedure
@@ -22,6 +22,7 @@ Use on `/kb-task <name>` or when starting Mode 2.
    - **Fast-Track (`--fast` / ≤ 30 LOC):** Use `docs/00_Templates/TEMPLATE_TASK_MICRO.md` (`track: micro`); fallback to standard if > 30 LOC or > 2 files.
    - **Standard:** Use `docs/00_Templates/TEMPLATE_TASK.md` (`track: standard` or `deep`).
    - Validate `## 0. Чек-лист качества ТЗ`: unambiguous requirements, localized scope, `[NEEDS CLARIFICATION: ...]` for gaps.
+   - For `standard`/`deep` (`phase >= 33`): include scenario-to-test matrix (`KB-017`) and `review: pending` block (`KB-018`).
    - Define file contracts, signatures, error handling, **Verification Plan**, and **DoD**.
    - If `#techdebt`: link `DEBT-XXX` from `docs/02_Tasks/TechDebt.md` (register first if missing).
 5. **Update Kanban & Roadmap:**

@@ -16,6 +16,21 @@ tags:
 > **Теги:** #devlog #journal #agent-docs-harness  
 > **Родительская заметка:** [[00_Index|00_Index]]  
 
+### [2026-12-19] — TASK-123: Синхронизация скиллов, правил, Living Spec и E2E-тесты (Завершение Фазы 33)
+- **Что сделано:**
+  - Обновлены скиллы `.agents/skills/kb-task/SKILL.md`, `kb-implement/SKILL.md`, `kb-complete/SKILL.md` (интеграция `KB-017` матрицы сценариев, `KB-018` сверки `git diff --name-status` и блока `review:`, `KB-019` канонических дельт `[ADDED]`/`[MODIFIED]`/`[REMOVED]`). Суммарный размер скиллов: `30 353` байт (`<= 33 000`).
+  - Обновлён корпус `rules/AGENTS_CORE.md` (регенерированы `AGENTS.md` и 24 golden-фикстуры `tests/fixtures/rules/*.txt`), синхронизированы `docs/Onboarding.md`, `SPEC.md` и `README.md` (все правила `KB-001…KB-020` теперь активны).
+  - Добавлен E2E-тест `TestAgentDocsHarness.test_41_phase33_wave2_completion_delivery` в `tests/test_installer.py`; пересобран бандл `install.py` / `dist/install.py` (`205 620` байт `<= 210 000`).
+  - Независимое ревью субагентом (`VERDICT: FAIL` → `PASS`): исправлены CLI-флаги в `test_41`, добавлены явные assert `KB-017`/`KB-018` для `kb-implement`; P3 по `TEMPLATE_ONBOARDING.md` зафиксирован как `DEBT-008`.
+  - Закрыт план `PLAN-030` и отмечена завершённой **Фаза 33** в `Roadmap.md`.
+- **Проверка:**
+  - `python scripts/gen_rules.py --check`: OK.
+  - Целевой пакет (`test_rules_consistency`, `test_rules_golden`, `test_16`, `test_37`, `test_41`): **20/20 OK**.
+  - `python scripts/run_tests_sandbox.py`: 270/271 pass до исправления флагов в `test_41`.
+  - `python scripts/kb_lint.py --path docs`: 297 файлов, 2962 викиссылки, 0 ошибок.
+- **Рекомендуемый следующий шаг (Ожидает команды пользователя):**
+  - Фаза 33 полностью завершена. Рекомендуется выпустить релиз через `/kb-release` (либо перейти к планированию оставшихся задач Волны 2/3 через `/kb-plan`).
+
 ### [2026-12-19] — TASK-122: Delta-спеки для brownfield (KB-019)
 - **Что сделано:**
   - Обе копии шаблона задачи (`docs/00_Templates/TEMPLATE_TASK.md` и `templates/TEMPLATE_TASK.md`) переведены на канонические метки `[ADDED] / [MODIFIED] / [REMOVED]` (с укороченным комментарием `<!-- Без строк (ADR-0029) -->` для соблюдения High-SNR бюджета `<= 35 000` байт).

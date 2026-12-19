@@ -91,7 +91,7 @@ Language: {{lang_instruction}}
 26. **Right-Sizing Matrix:** Work is categorized into `micro` (Fast-Track), `standard` (default), and `deep` (`architecture`, `security`, `migration`, `public-api`). For deep-tag items, `KB-020` emits non-blocking `WARN`: tasks require `parent_plan`; plans (`phase >= 24`) require `research_basis` (or `basis_note` if `none`).
 <!-- /RULE: RIGHT-SIZING -->
 <!-- RULE: SPEC-QUALITY -->
-27. **Spec Quality Gate & Clarification Markers:** Never guess requirements; mark ambiguities as `[NEEDS CLARIFICATION: <question>]`. KB-016 blocks implementation/completion when markers are unresolved.
+27. **Spec Quality Gate & Wave 2 Evidence:** Never guess requirements; mark ambiguities as `[NEEDS CLARIFICATION: <question>]` (`KB-016` blocks `in-progress`/`done`). For `phase >= 33` (`standard`/`deep`): cover the scenario-to-test matrix (`KB-017`), record `review:` with `git diff --name-status` convergence (`KB-018`; `deep` forbids `reviewer: self`), and use `[ADDED]`/`[MODIFIED]`/`[REMOVED]` deltas (`KB-019`).
 <!-- /RULE: SPEC-QUALITY -->
 
 ### 🎨 Obsidian Graph & Taxonomy
@@ -259,7 +259,7 @@ Completion checklist: spec->done / bug->fixed · Living Spec sync · Kanban->Don
 12. **Right-Sizing Matrix:** Classify work as `micro` (≤ 30 LOC, ≤ 2 files), `standard` (default), or `deep` (`architecture`, `security`, `migration`, `public-api`). `KB-020` warns (non-blocking) if deep tasks lack `parent_plan` or deep plans lack `research_basis`/`basis_note`.
 <!-- /RULE: RIGHT-SIZING -->
 <!-- RULE: SPEC-QUALITY -->
-13. **Spec Quality Gate & Clarification Markers:** Never invent ambiguous requirements; flag open questions as `[NEEDS CLARIFICATION: <question>]`. KB-016 blocks implementation and completion if unresolved markers exist.
+13. **Spec Quality Gate & Wave 2 Evidence:** Never invent ambiguous requirements; flag open questions as `[NEEDS CLARIFICATION: <question>]` (`KB-016` blocks implementation/completion). For `phase >= 33` (`standard`/`deep`): complete scenario-to-test matrix (`KB-017`), `review:` + `git diff` convergence (`KB-018`; `deep` requires `human`/`independent`), and `[ADDED]`/`[MODIFIED]`/`[REMOVED]` deltas (`KB-019`).
 <!-- /RULE: SPEC-QUALITY -->
 <!-- /DOCUMENT: adapters -->
 
@@ -394,6 +394,7 @@ All project knowledge, task tracking, and architectural decisions are maintained
     - Speculating or inventing ambiguous requirements is strictly prohibited (Zero Speculation Invariant).
     - Unresolved architectural choices or questions must be explicitly annotated as `[NEEDS CLARIFICATION: <question>]`.
     - Mechanized by `KB-016`: emits `WARN` in `planned`/`draft`/`proposed`, blocks (`ERROR`) in `in-progress`/`done`/`fixed` (`cancelled`/`rejected` ignored). `/kb-implement` immediately yields control (Stop & Yield) upon encountering open markers.
+    - Completion evidence (`phase >= 33`, non-`micro`): scenario-to-test matrix (`KB-017`, `ERROR` on `deep`, `WARN` on `standard`), two-stage `review:` block with `git diff --name-status` scope convergence in `/kb-complete` (`KB-018`, `deep` forbids `reviewer: self`), and canonical `[ADDED]`/`[MODIFIED]`/`[REMOVED]` delta markers (`KB-019`, legacy aliases `[NEW]`/`[MODIFY]`/`[DELETE]` compatible).
 <!-- /RULE: SPEC-QUALITY -->
 
 ---
