@@ -14,6 +14,8 @@ kanban-plugin: basic
 
 ## ⏳ В работе (In Progress)
 
+- [ ] [[Specs/33_Wave2Completion/TASK-122-delta-specs-and-kb019|TASK-122]]: Delta-спеки для brownfield (`KB-019`) #task #phase33 #wave-2 #delta-specs #lint
+
 ## ✅ Готово (Done)
 
 - [x] [[Specs/33_Wave2Completion/TASK-121-review-and-convergence-gate-kb018|TASK-121]]: Двухстадийная приёмка и Convergence Gate (`KB-018`) (2026-12-19) #task #phase33 #wave-2 #review-gate #lint
