@@ -4,7 +4,7 @@ title: "Реестр технического долга (Tech Debt Registry)"
 type: techdebt
 status: active
 created: 2026-10-15
-updated: 2026-10-25
+updated: 2026-12-19
 tags:
   - techdebt
   - governance
@@ -30,6 +30,7 @@ parent_roadmap: "[[Roadmap|Дорожная карта]]"
 
 | ID | Приоритет | Модуль / Файл | Описание техдолга | Задача-источник | Дата обнаружения | Статус |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| DEBT-006 | P3 | `scripts/kb_lint.py` (`_parse_review_block`, `check_review_contract`) | Находки ревью `KB-018`: пробельный `- "   "` / `evidence: "   "` при `waived`, пустой `verdict: ""` при `passed`, кавычки вокруг верхнеуровневых `status`/`track`/`phase`, `.strip("'\"")` и экранирование `\"` в блочных списках/скалярах, доп. тесты на CRLF и `verdict: PENDING` при `passed` | [[Specs/33_Wave2Completion/TASK-121-review-and-convergence-gate-kb018\|TASK-121]] | 2026-12-19 | open |
 
 ---
 

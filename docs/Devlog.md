@@ -4,7 +4,7 @@ title: Журнал разработки (Devlog)
 status: active
 type: devlog
 created: 2026-09-30
-updated: 2026-12-15
+updated: 2026-12-19
 tags:
   - devlog
   - journal
@@ -15,6 +15,19 @@ tags:
 
 > **Теги:** #devlog #journal #agent-docs-harness  
 > **Родительская заметка:** [[00_Index|00_Index]]  
+
+### [2026-12-19] — TASK-121: Двухстадийная приёмка и Convergence Gate (KB-018)
+- **Что сделано:**
+  - В обе копии шаблона задачи (`docs/00_Templates/TEMPLATE_TASK.md` и `templates/TEMPLATE_TASK.md`) добавлен структурированный блок `review:` (`status`, `reviewer`, `verdict`, `evidence`, `deviations`).
+  - В `scripts/kb_lint.py` реализованы Zero-Deps хелперы `_strip_yaml_inline_comment()`, `_parse_yaml_inline_list()`, `_parse_review_block()` и правило `check_review_contract()` (`KB-018`) с сохранением обратной совместимости (`phase < 33` без `review:` и `track: micro` пропускаются).
+  - В `TASK-120` добавлен ретроспективный `review:` со статусом `waived` и причиной.
+  - По итогам независимого код-ревью субагентом (`VERDICT: FAIL` → `PASS`) исправлена находка P2 (обход `deep`-гейта при пустом/пропущенном `reviewer:`), P3-находки зафиксированы как `DEBT-006` в `TechDebt.md`.
+  - Добавлены 9 юнит-тестов `TestReviewContract` в `tests/test_kb_lint.py`, пересобран бандл `install.py` / `dist/install.py` (`203 776` байт).
+- **Проверка:**
+  - `python scripts/run_tests_sandbox.py`: 262 теста OK (Exit code 0) до P2-дельты; пост-фикс `TestReviewContract` (9/9), `TemplateParityTest` (2/2), `test_37_bug_013_bundle_ships_current_linter` — OK.
+  - `python scripts/kb_lint.py --path docs`: 295 файлов, 2944 викиссылки, 0 ошибок.
+- **Рекомендуемый следующий шаг (Ожидает команды пользователя):**
+  - Запустить `/kb-task TASK-122` для составления спецификации Delta-спек (`KB-019`).
 
 ### [2026-12-15] — TASK-120: Матрица трассировки «сценарий → тест» (KB-017)
 - **Что сделано:**

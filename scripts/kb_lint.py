@@ -1266,6 +1266,285 @@ def check_scenario_traceability(docs_dir: Path) -> List[Finding]:
     return findings
 
 
+VALID_REVIEW_STATUSES = ("pending", "passed", "failed", "waived")
+VALID_REVIEW_REVIEWERS = ("self", "independent", "human")
+VALID_REVIEW_VERDICTS = ("PASS", "FAIL", "PENDING")
+
+
+def _strip_yaml_inline_comment(value: str) -> str:
+    """Strip an unquoted trailing YAML comment (# ...) preserving quoted strings."""
+    in_quote: Optional[str] = None
+    escaped = False
+    for idx, ch in enumerate(value):
+        if escaped:
+            escaped = False
+            continue
+        if ch == "\\" and in_quote == '"':
+            escaped = True
+            continue
+        if ch in ("'", '"'):
+            if in_quote == ch:
+                in_quote = None
+            elif in_quote is None:
+                in_quote = ch
+        elif ch == "#" and in_quote is None:
+            if idx == 0 or value[idx - 1].isspace():
+                return value[:idx].strip()
+    return value.strip()
+
+
+def _parse_yaml_inline_list(raw: str) -> List[str]:
+    """Parse a YAML inline list like [] or [\"a\", 'b'] using stdlib only."""
+    cleaned = raw.strip()
+    if not (cleaned.startswith("[") and cleaned.endswith("]")):
+        return []
+    inner = cleaned[1:-1].strip()
+    if not inner:
+        return []
+    items: List[str] = []
+    current: List[str] = []
+    in_quote: Optional[str] = None
+    escaped = False
+    for ch in inner:
+        if escaped:
+            current.append(ch)
+            escaped = False
+            continue
+        if ch == "\\" and in_quote == '"':
+            escaped = True
+            continue
+        if ch in ("'", '"'):
+            if in_quote == ch:
+                in_quote = None
+            elif in_quote is None:
+                in_quote = ch
+            else:
+                current.append(ch)
+            continue
+        if ch == "," and in_quote is None:
+            item = "".join(current).strip()
+            if item:
+                items.append(item)
+            current = []
+        else:
+            current.append(ch)
+    tail = "".join(current).strip()
+    if tail:
+        items.append(tail)
+    return items
+
+
+def _parse_review_block(frontmatter_raw: str) -> Optional[Dict[str, object]]:
+    """
+    Zero-Deps parser for the nested YAML ``review:`` block in task frontmatter.
+
+    Supports scalar keys (status, reviewer, verdict) and list keys
+    (evidence, deviations) in inline (``[]``, ``["a", "b"]``) or block (``- item``) form.
+    """
+    lines = frontmatter_raw.splitlines()
+    start_idx: Optional[int] = None
+    for idx, line in enumerate(lines):
+        if re.match(r"^review:\s*(?:#.*)?$", line):
+            start_idx = idx + 1
+            break
+    if start_idx is None:
+        return None
+
+    result: Dict[str, object] = {
+        "status": "",
+        "reviewer": "",
+        "verdict": "",
+        "evidence": [],
+        "deviations": [],
+    }
+    active_list_key: Optional[str] = None
+
+    for line in lines[start_idx:]:
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip(" \t"))
+        if indent == 0:
+            break
+        stripped = line.strip()
+        if active_list_key and stripped.startswith("- "):
+            item_raw = _strip_yaml_inline_comment(stripped[2:])
+            item_val = item_raw.strip().strip("'\"")
+            if item_val:
+                result[active_list_key].append(item_val)  # type: ignore[union-attr]
+            continue
+
+        kv_match = re.match(r"^([a-zA-Z_][a-zA-Z0-9_]*):\s*(.*)$", stripped)
+        if not kv_match:
+            active_list_key = None
+            continue
+
+        key = kv_match.group(1).strip()
+        raw_val = _strip_yaml_inline_comment(kv_match.group(2))
+        if key in ("evidence", "deviations"):
+            if raw_val.startswith("[") and raw_val.endswith("]"):
+                result[key] = _parse_yaml_inline_list(raw_val)
+                active_list_key = None
+            elif not raw_val:
+                result[key] = []
+                active_list_key = key
+            else:
+                result[key] = [raw_val.strip("'\"")]
+                active_list_key = None
+        elif key in ("status", "reviewer", "verdict"):
+            result[key] = raw_val.strip().strip("'\"")
+            active_list_key = None
+        else:
+            active_list_key = None
+
+    return result
+
+
+def check_review_contract(docs_dir: Path) -> List[Finding]:
+    """
+    Tier 1 Quality Gate: validate two-stage review contract in task specs.
+
+    Rule KB-018 (ADR-0037):
+    - Backward compatibility: tasks with phase < 33 without a ``review:`` block are skipped.
+    - Track 'micro' and statuses 'cancelled'/'rejected' are ignored.
+    - Tasks with phase >= 33 in 'done' must include a ``review:`` block
+      ('error' for deep, 'warning' for standard).
+    - Invalid enum values for status/reviewer/verdict emit 'error'.
+    - Tasks in 'done' cannot have status 'failed' or verdict 'FAIL' ('error').
+    - Tasks in 'done' with track 'deep' and status 'passed' cannot use reviewer 'self' ('error').
+    - Tasks in 'done' with status 'waived' without evidence/deviations emit 'warning'.
+    """
+    findings: List[Finding] = []
+    specs_dir = docs_dir / "02_Tasks" / "Specs"
+    if not specs_dir.is_dir() and (docs_dir / "docs" / "02_Tasks" / "Specs").is_dir():
+        specs_dir = docs_dir / "docs" / "02_Tasks" / "Specs"
+    if not specs_dir.is_dir():
+        return findings
+
+    for md_file in sorted(specs_dir.rglob("*.md")):
+        if md_file.name.startswith("TEMPLATE_"):
+            continue
+        try:
+            content = md_file.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        if not content.startswith("---"):
+            continue
+        parts = content.split("---", 2)
+        if len(parts) < 3:
+            continue
+        fm = parts[1]
+
+        status = "planned"
+        track = "standard"
+        phase = 0
+        st_m = re.search(r"^status:\s*([^\s#]+)", fm, re.MULTILINE)
+        if st_m:
+            status = st_m.group(1).strip().lower()
+        tr_m = re.search(r"^track:\s*([^\s#]+)", fm, re.MULTILINE)
+        if tr_m:
+            track = tr_m.group(1).strip().lower()
+        ph_m = re.search(r"^phase:\s*(\d+)", fm, re.MULTILINE)
+        if ph_m:
+            phase = int(ph_m.group(1))
+
+        if status in ("cancelled", "rejected") or track == "micro":
+            continue
+
+        rel_file = _docs_rel(md_file, docs_dir)
+        severity = "error" if track == "deep" else "warning"
+        review = _parse_review_block(fm)
+
+        if review is None:
+            if phase >= 33 and status == "done":
+                findings.append(make_finding(
+                    "KB-018",
+                    f"{severity.upper()}: task '{md_file.name}' (phase {phase}, track '{track}') is missing the review block",
+                    file=rel_file,
+                    severity=severity,
+                    location=rel_file,
+                ))
+            continue
+
+        r_status = str(review.get("status", "")).strip().lower()
+        r_reviewer = str(review.get("reviewer", "")).strip().lower()
+        r_verdict = str(review.get("verdict", "")).strip().upper()
+        r_evidence = list(review.get("evidence", []))  # type: ignore[arg-type]
+        r_deviations = list(review.get("deviations", []))  # type: ignore[arg-type]
+
+        if r_status and r_status not in VALID_REVIEW_STATUSES:
+            findings.append(make_finding(
+                "KB-018",
+                f"ERROR: task '{md_file.name}' has invalid review.status '{r_status}' (expected one of {VALID_REVIEW_STATUSES})",
+                file=rel_file,
+                severity="error",
+                location=rel_file,
+            ))
+        if r_reviewer and r_reviewer not in VALID_REVIEW_REVIEWERS:
+            findings.append(make_finding(
+                "KB-018",
+                f"ERROR: task '{md_file.name}' has invalid review.reviewer '{r_reviewer}' (expected one of {VALID_REVIEW_REVIEWERS})",
+                file=rel_file,
+                severity="error",
+                location=rel_file,
+            ))
+        if r_verdict and r_verdict not in VALID_REVIEW_VERDICTS:
+            findings.append(make_finding(
+                "KB-018",
+                f"ERROR: task '{md_file.name}' has invalid review.verdict '{r_verdict}' (expected one of {VALID_REVIEW_VERDICTS})",
+                file=rel_file,
+                severity="error",
+                location=rel_file,
+            ))
+
+        if status != "done":
+            continue
+
+        if r_status == "failed" or r_verdict == "FAIL":
+            findings.append(make_finding(
+                "KB-018",
+                f"ERROR: task '{md_file.name}' cannot be marked done with failed review (status='{r_status}', verdict='{r_verdict}')",
+                file=rel_file,
+                severity="error",
+                location=rel_file,
+            ))
+        elif not r_status or r_status == "pending":
+            findings.append(make_finding(
+                "KB-018",
+                f"{severity.upper()}: task '{md_file.name}' is done with pending review.status",
+                file=rel_file,
+                severity=severity,
+                location=rel_file,
+            ))
+        elif r_status == "passed":
+            if track == "deep" and (not r_reviewer or r_reviewer == "self"):
+                findings.append(make_finding(
+                    "KB-018",
+                    f"ERROR: deep task '{md_file.name}' cannot close with review.reviewer '{r_reviewer or 'missing'}' (requires 'human' or 'independent')",
+                    file=rel_file,
+                    severity="error",
+                    location=rel_file,
+                ))
+            if r_verdict == "PENDING":
+                findings.append(make_finding(
+                    "KB-018",
+                    f"{severity.upper()}: task '{md_file.name}' has review.status 'passed' but review.verdict is still 'PENDING'",
+                    file=rel_file,
+                    severity=severity,
+                    location=rel_file,
+                ))
+        elif r_status == "waived":
+            if not r_evidence and not r_deviations:
+                findings.append(make_finding(
+                    "KB-018",
+                    f"WARNING: task '{md_file.name}' has review.status 'waived' without reason in evidence or deviations",
+                    file=rel_file,
+                    severity="warning",
+                    location=rel_file,
+                ))
+
+    return findings
+
+
 def check_symbolic_scope(docs_dir: Path) -> List[Finding]:
     """ADR-0029: active task specs must name nested code symbols."""
     warnings = []
@@ -2192,6 +2471,7 @@ def run_linter(
     findings.extend(check_deep_risk_tags(docs_dir))
     findings.extend(check_spec_quality_markers(docs_dir))
     findings.extend(check_scenario_traceability(docs_dir))
+    findings.extend(check_review_contract(docs_dir))
 
     for finding in findings:
         finding.location = resolve_location(finding.file, docs_dir)

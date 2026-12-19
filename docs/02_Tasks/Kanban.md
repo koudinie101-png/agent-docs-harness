@@ -14,9 +14,9 @@ kanban-plugin: basic
 
 ## ⏳ В работе (In Progress)
 
-- [ ] [[Specs/33_Wave2Completion/TASK-121-review-and-convergence-gate-kb018|TASK-121]]: Двухстадийная приёмка и Convergence Gate (`KB-018`) #task #phase33 #wave-2 #review-gate #lint
-
 ## ✅ Готово (Done)
+
+- [x] [[Specs/33_Wave2Completion/TASK-121-review-and-convergence-gate-kb018|TASK-121]]: Двухстадийная приёмка и Convergence Gate (`KB-018`) (2026-12-19) #task #phase33 #wave-2 #review-gate #lint
 
 - [x] [[Specs/33_Wave2Completion/TASK-120-scenario-test-traceability-and-kb017|TASK-120]]: Матрица трассировки «сценарий → тест» (`KB-017`) (2026-12-15) #task #phase33 #wave-2 #test-traceability #lint
 

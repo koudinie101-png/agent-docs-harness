@@ -19,6 +19,13 @@ tags:
   - test-traceability
   - lint
   - templates
+review:
+  status: waived
+  reviewer: human
+  verdict: PENDING
+  evidence:
+    - "Закрыта до внедрения правила KB-018 (TASK-121)"
+  deviations: []
 kanban: "[[../../Kanban|Канбан-доска]]"
 ---
 

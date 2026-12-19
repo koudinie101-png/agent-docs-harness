@@ -1,7 +1,7 @@
 ---
 id: TASK-121
 title: "Двухстадийная приёмка и Convergence Gate (KB-018)"
-status: planned # planned | in-progress | done | cancelled
+status: done # planned | in-progress | done | cancelled
 type: task
 phase: 33
 track: deep # micro | standard | deep
@@ -20,12 +20,23 @@ tags:
   - review-gate
   - lint
   - templates
+review:
+  status: passed
+  reviewer: independent
+  verdict: PASS
+  evidence:
+    - "Independent review subagent (0be2947f) verified Stage 1 (Spec Compliance) & Stage 2 (Code Quality): VERDICT PASS after P2 fix"
+    - "scripts/run_tests_sandbox.py: full suite passed (262 tests OK, Exit 0) before P2 delta; post-fix delta tests TestReviewContract (9/9), TemplateParityTest (2/2), test_37 OK"
+    - "scripts/kb_lint.py --path docs: 0 errors, 0 broken links"
+  deviations:
+    - "P2 finding (empty/missing reviewer bypassed deep gate) fixed before close in check_review_contract"
+    - "P3 findings logged as DEBT-006 in docs/02_Tasks/TechDebt.md"
 kanban: "[[../../Kanban|Канбан-доска]]"
 ---
 
 # 🛠️ Спецификация: TASK-121 — Двухстадийная приёмка и Convergence Gate (KB-018)
 
-> **ID:** TASK-121 | **Статус:** К реализации | **Трек:** `deep`  
+> **ID:** TASK-121 | **Статус:** Выполнено | **Трек:** `deep`  
 > **План:** [[../../Plans/PLAN-030-wave-2-completion-evidence-review-and-deltas|PLAN-030]] | **Канбан:** [[../../Kanban|Канбан-доска]]  
 > **Зависимости:** `TASK-120` (`done`)  
 > **Стандарт:** [[../../../03_Decisions_ADR/ADR-0037-wave-2-quality-and-evidence-standard|ADR-0037 (§2.4)]]
@@ -111,28 +122,28 @@ review:
 - Закрытие самой `TASK-121` (`track: deep`) требует `reviewer: independent` или `reviewer: human` (не `self`).
 
 ## 4. План верификации (Verification Plan)
-- [ ] Сборка: `python -m py_compile scripts/kb_lint.py` (Exit code 0)
-- [ ] Пересборка бандла: `python scripts/build_installer.py` (Exit code 0)
-- [ ] Автотесты: `python scripts/run_tests_sandbox.py` (все тесты `test_kb_lint`, `test_template_parity`, `test_37_bug_013_bundle_ships_current_linter` — pass)
-- [ ] Линт БЗ: `python scripts/kb_lint.py --path docs` (Exit code 0)
+- [x] Сборка: `python -m py_compile scripts/kb_lint.py` (Exit code 0)
+- [x] Пересборка бандла: `python scripts/build_installer.py` (Exit code 0, `203776` байт)
+- [x] Автотесты: `python scripts/run_tests_sandbox.py` (Exit code 0 до P2-дельты) и пост-фикс `TestReviewContract`, `TemplateParityTest`, `test_37_bug_013_bundle_ships_current_linter` (100% pass)
+- [x] Линт БЗ: `python scripts/kb_lint.py --path docs` (Exit code 0)
 
 ### Матрица трассировки «Сценарий → Тест»
 | Сценарий (Acceptance Scenario) | Проверяющий тест / команда | Статус |
 | :--- | :--- | :--- |
-| Задачи `phase < 33` без блока `review:` не вызывают `KB-018` | `TestReviewContract.test_legacy_phase_without_review_ignored` | [ ] |
-| Задачи `track: micro` не проверяются на `KB-018` | `TestReviewContract.test_micro_track_ignored` | [ ] |
-| `done` + `phase >= 33` без блока `review:`: `error` для `deep`, `warning` для `standard` | `TestReviewContract.test_missing_review_severity_by_track` | [ ] |
-| `done` + `deep` с `reviewer: self` и `status: passed` даёт `error` `KB-018` | `TestReviewContract.test_deep_self_review_is_error` | [ ] |
-| `done` с `status: failed` или `verdict: FAIL` даёт `error` `KB-018` | `TestReviewContract.test_failed_review_is_error` | [ ] |
-| `done` с `status: waived` без причины даёт `warning`, с причиной проходит чисто | `TestReviewContract.test_waived_with_and_without_reason` | [ ] |
-| Парсер поддерживает inline- и блочные списки `evidence` / `deviations` | `TestReviewContract.test_parse_review_block_lists` | [ ] |
-| `done` + `deep` с `reviewer: human` / `independent`, `status: passed`, `verdict: PASS` проходит без находок | `TestReviewContract.test_valid_deep_review_passes` | [ ] |
-| Невалидные enum-значения (`status`/`reviewer`/`verdict`) дают `error` `KB-018` | `TestReviewContract.test_invalid_enum_values_error` | [ ] |
-| Обе копии `TEMPLATE_TASK.md` идентичны | `tests/test_template_parity.py` | [ ] |
+| Задачи `phase < 33` без блока `review:` не вызывают `KB-018` | `TestReviewContract.test_legacy_phase_without_review_ignored` | [x] |
+| Задачи `track: micro` не проверяются на `KB-018` | `TestReviewContract.test_micro_track_ignored` | [x] |
+| `done` + `phase >= 33` без блока `review:`: `error` для `deep`, `warning` для `standard` | `TestReviewContract.test_missing_review_severity_by_track` | [x] |
+| `done` + `deep` с `reviewer: self` (или пустым/отсутствующим) и `status: passed` даёт `error` `KB-018` | `TestReviewContract.test_deep_self_review_is_error` | [x] |
+| `done` с `status: failed` или `verdict: FAIL` даёт `error` `KB-018` | `TestReviewContract.test_failed_review_is_error` | [x] |
+| `done` с `status: waived` без причины даёт `warning`, с причиной проходит чисто | `TestReviewContract.test_waived_with_and_without_reason` | [x] |
+| Парсер поддерживает inline- и блочные списки `evidence` / `deviations` | `TestReviewContract.test_parse_review_block_lists` | [x] |
+| `done` + `deep` с `reviewer: human` / `independent`, `status: passed`, `verdict: PASS` проходит без находок | `TestReviewContract.test_valid_deep_review_passes` | [x] |
+| Невалидные enum-значения (`status`/`reviewer`/`verdict`) дают `error` `KB-018` | `TestReviewContract.test_invalid_enum_values_error` | [x] |
+| Обе копии `TEMPLATE_TASK.md` идентичны | `tests/test_template_parity.py` | [x] |
 
 ## 5. Критерии готовности (DoD)
-- [ ] Код написан строго по ТЗ без заглушек.
-- [ ] Все пункты Плана верификации и таблицы сценариев пройдены.
-- [ ] Получено независимое (`independent`) или человеческое (`human`) ревью для `TASK-121` (`track: deep`).
-- [ ] Статус обновлен в ТЗ (`Выполнено`), Канбане (`Done`) и Дорожной карте (`[x]`).
-- [ ] Запись добавлена в `Devlog.md`.
+- [x] Код написан строго по ТЗ без заглушек.
+- [x] Все пункты Плана верификации и таблицы сценариев пройдены.
+- [x] Получено независимое (`independent`) или человеческое (`human`) ревью для `TASK-121` (`track: deep`).
+- [x] Статус обновлен в ТЗ (`Выполнено`), Канбане (`Done`) и Дорожной карте (`[x]`).
+- [x] Запись добавлена в `Devlog.md`.

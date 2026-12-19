@@ -1767,6 +1767,157 @@ class TestScenarioTraceability(unittest.TestCase):
         self.assertEqual(findings, [])
 
 
+class TestReviewContract(unittest.TestCase):
+    def setUp(self):
+        self.tmp_dir = Path(tempfile.mkdtemp())
+        self.docs_dir = self.tmp_dir / "docs"
+        self.specs_dir = self.docs_dir / "02_Tasks" / "Specs" / "33_Phase"
+        self.specs_dir.mkdir(parents=True, exist_ok=True)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp_dir, ignore_errors=True)
+
+    def test_legacy_phase_without_review_ignored(self):
+        content = "---\nid: TASK-119\nstatus: done\nphase: 32\ntrack: deep\n---\n# Legacy\n"
+        (self.specs_dir / "TASK-119.md").write_text(content, encoding="utf-8")
+        findings = kb_lint.check_review_contract(self.docs_dir)
+        self.assertEqual(findings, [])
+
+    def test_micro_track_ignored(self):
+        content = "---\nid: TASK-920\nstatus: done\nphase: 33\ntrack: micro\n---\n# Micro\n"
+        (self.specs_dir / "TASK-920.md").write_text(content, encoding="utf-8")
+        findings = kb_lint.check_review_contract(self.docs_dir)
+        self.assertEqual(findings, [])
+
+    def test_missing_review_severity_by_track(self):
+        deep_content = "---\nid: TASK-921\nstatus: done\nphase: 33\ntrack: deep\n---\n# Deep\n"
+        std_content = "---\nid: TASK-922\nstatus: done\nphase: 33\ntrack: standard\n---\n# Std\n"
+        (self.specs_dir / "TASK-921.md").write_text(deep_content, encoding="utf-8")
+        (self.specs_dir / "TASK-922.md").write_text(std_content, encoding="utf-8")
+        findings = kb_lint.check_review_contract(self.docs_dir)
+        self.assertEqual(len(findings), 2)
+        by_file = {f.file.split("/")[-1]: f for f in findings}
+        self.assertEqual(by_file["TASK-921.md"].rule_id, "KB-018")
+        self.assertEqual(by_file["TASK-921.md"].severity, "error")
+        self.assertEqual(by_file["TASK-922.md"].rule_id, "KB-018")
+        self.assertEqual(by_file["TASK-922.md"].severity, "warning")
+
+    def test_deep_self_review_is_error(self):
+        content = (
+            "---\nid: TASK-923\nstatus: done\nphase: 33\ntrack: deep\n"
+            "review:\n"
+            "  status: passed # ok\n"
+            "  reviewer: self\n"
+            "  verdict: PASS\n"
+            "  evidence: [\"unit tests ok\"]\n"
+            "  deviations: []\n"
+            "---\n# Deep Self\n"
+        )
+        missing_reviewer = (
+            "---\nid: TASK-923b\nstatus: done\nphase: 33\ntrack: deep\n"
+            "review:\n"
+            "  status: passed\n"
+            "  verdict: PASS\n"
+            "  evidence: [\"unit tests ok\"]\n"
+            "---\n# Deep Missing Reviewer\n"
+        )
+        empty_reviewer = (
+            "---\nid: TASK-923c\nstatus: done\nphase: 33\ntrack: deep\n"
+            "review:\n"
+            "  status: passed\n"
+            "  reviewer: \"\"\n"
+            "  verdict: PASS\n"
+            "  evidence: [\"unit tests ok\"]\n"
+            "---\n# Deep Empty Reviewer\n"
+        )
+        (self.specs_dir / "TASK-923.md").write_text(content, encoding="utf-8")
+        (self.specs_dir / "TASK-923b.md").write_text(missing_reviewer, encoding="utf-8")
+        (self.specs_dir / "TASK-923c.md").write_text(empty_reviewer, encoding="utf-8")
+        findings = kb_lint.check_review_contract(self.docs_dir)
+        self.assertEqual(len(findings), 3)
+        self.assertTrue(all(f.rule_id == "KB-018" and f.severity == "error" for f in findings))
+
+    def test_failed_review_is_error(self):
+        c1 = (
+            "---\nid: TASK-924\nstatus: done\nphase: 33\ntrack: standard\n"
+            "review:\n  status: failed\n  reviewer: self\n  verdict: PASS\n---\n"
+        )
+        c2 = (
+            "---\nid: TASK-925\nstatus: done\nphase: 33\ntrack: standard\n"
+            "review:\n  status: passed\n  reviewer: self\n  verdict: FAIL\n---\n"
+        )
+        (self.specs_dir / "TASK-924.md").write_text(c1, encoding="utf-8")
+        (self.specs_dir / "TASK-925.md").write_text(c2, encoding="utf-8")
+        findings = kb_lint.check_review_contract(self.docs_dir)
+        self.assertEqual(len(findings), 2)
+        self.assertTrue(all(f.rule_id == "KB-018" and f.severity == "error" for f in findings))
+
+    def test_waived_with_and_without_reason(self):
+        no_reason = (
+            "---\nid: TASK-926\nstatus: done\nphase: 33\ntrack: deep\n"
+            "review:\n  status: waived\n  reviewer: human\n  verdict: PENDING\n"
+            "  evidence: []\n  deviations: []\n---\n"
+        )
+        with_reason = (
+            "---\nid: TASK-927\nstatus: done\nphase: 33\ntrack: deep\n"
+            "review:\n  status: waived\n  reviewer: human\n  verdict: PENDING\n"
+            "  evidence:\n    - \"Closed before KB-018\"\n  deviations: []\n---\n"
+        )
+        (self.specs_dir / "TASK-926.md").write_text(no_reason, encoding="utf-8")
+        (self.specs_dir / "TASK-927.md").write_text(with_reason, encoding="utf-8")
+        findings = kb_lint.check_review_contract(self.docs_dir)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0].severity, "warning")
+        self.assertIn("TASK-926.md", findings[0].file)
+
+    def test_parse_review_block_lists(self):
+        fm = (
+            "id: TASK-928\n"
+            "review:\n"
+            "  status: passed # trailing comment\n"
+            "  reviewer: independent\n"
+            "  verdict: PASS\n"
+            "  evidence: [\"check 1, ok\", 'check #2']\n"
+            "  deviations:\n"
+            "    - \"Minor note #1\"\n"
+            "    - doc tweak\n"
+            "kanban: \"[[../../Kanban]]\"\n"
+        )
+        parsed = kb_lint._parse_review_block(fm)
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed["status"], "passed")
+        self.assertEqual(parsed["reviewer"], "independent")
+        self.assertEqual(parsed["verdict"], "PASS")
+        self.assertEqual(parsed["evidence"], ["check 1, ok", "check #2"])
+        self.assertEqual(parsed["deviations"], ["Minor note #1", "doc tweak"])
+
+    def test_valid_deep_review_passes(self):
+        c1 = (
+            "---\nid: TASK-929\nstatus: done\nphase: 33\ntrack: deep\n"
+            "review:\n  status: passed\n  reviewer: independent\n  verdict: PASS\n"
+            "  evidence:\n    - \"diff matches scope\"\n  deviations: []\n---\n"
+        )
+        c2 = (
+            "---\nid: TASK-930\nstatus: done\nphase: 33\ntrack: deep\n"
+            "review:\n  status: passed\n  reviewer: human\n  verdict: PASS\n"
+            "  evidence: [\"approved\"]\n  deviations: []\n---\n"
+        )
+        (self.specs_dir / "TASK-929.md").write_text(c1, encoding="utf-8")
+        (self.specs_dir / "TASK-930.md").write_text(c2, encoding="utf-8")
+        findings = kb_lint.check_review_contract(self.docs_dir)
+        self.assertEqual(findings, [])
+
+    def test_invalid_enum_values_error(self):
+        content = (
+            "---\nid: TASK-931\nstatus: planned\nphase: 33\ntrack: standard\n"
+            "review:\n  status: approved\n  reviewer: bot\n  verdict: MAYBE\n---\n"
+        )
+        (self.specs_dir / "TASK-931.md").write_text(content, encoding="utf-8")
+        findings = kb_lint.check_review_contract(self.docs_dir)
+        self.assertEqual(len(findings), 3)
+        self.assertTrue(all(f.rule_id == "KB-018" and f.severity == "error" for f in findings))
+
+
 if __name__ == "__main__":
     unittest.main()
 

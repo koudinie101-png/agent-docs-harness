@@ -14,6 +14,12 @@ updated: 2026-09-19
 tags:
   - task/spec
   - phase1
+review:
+  status: pending # pending | passed | failed | waived
+  reviewer: self # self | independent | human
+  verdict: PENDING # PASS | FAIL | PENDING
+  evidence: []
+  deviations: []
 kanban: "[[../../Kanban|Канбан-доска]]"
 ---
 
