@@ -430,7 +430,7 @@ tags:
 - [x] [[Specs/33_Wave2Completion/TASK-120-scenario-test-traceability-and-kb017|TASK-120]]: Матрица трассировки «сценарий → тест» (`KB-017`) в шаблонах задач и `scripts/kb_lint.py` (2026-12-15).
 - [x] [[Specs/33_Wave2Completion/TASK-121-review-and-convergence-gate-kb018|TASK-121]]: Двухстадийная приёмка и Convergence Gate (`KB-018`) — блок `review:` в шаблонах и `scripts/kb_lint.py` (2026-12-19).
 - [x] [[Specs/33_Wave2Completion/TASK-122-delta-specs-and-kb019|TASK-122]]: Delta-спеки для brownfield (`KB-019`) — `[ADDED] / [MODIFIED] / [REMOVED]` в шаблонах и `scripts/kb_lint.py` (2026-12-19).
-- [ ] `TASK-123`: Синхронизация скиллов, `rules/AGENTS_CORE.md`, `Onboarding.md`, сборка `install.py`, Living Spec и E2E-тесты.
+- [ ] [[Specs/33_Wave2Completion/TASK-123-skills-rules-living-spec-and-e2e|TASK-123]]: Синхронизация скиллов, `rules/AGENTS_CORE.md`, `Onboarding.md`, сборка `install.py`, Living Spec и E2E-тесты.
 
 ---
 
