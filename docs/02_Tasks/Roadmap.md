@@ -435,6 +435,18 @@ tags:
 
 ---
 
+## Фаза 34: Автоматизация двухуровневых релизных записок (`kb_release.py`, P1) — ⏳ В планировании
+**Цель:** Перевести генераторы `scripts/kb_release.py` на двухуровневый стандарт `ADR-0034`: понятный пользователю открытый слой (без сырых ID), колонка «Назначение» в таблице артефактов, сворачиваемый технический журнал `<details>` с трассируемостью и погашенным техдолгом (`DEBT-XXX`), при сохранении исключения ADR из публичных заметок (`ADR-0017`).  
+**Первоисточник плана:** [[Plans/PLAN-031-two-tier-user-centric-release-notes|PLAN-031]]  
+**Нормативная база:** [[../04_Research/RESEARCH-028-user-centric-release-notes-and-audit-separation|RESEARCH-028]], [[../03_Decisions_ADR/ADR-0034-user-centric-release-notes-and-collapsible-audit-standard|ADR-0034]], [[../03_Decisions_ADR/ADR-0017-release-notes-adr-exclusion-and-high-snr-standard|ADR-0017]], [[../03_Decisions_ADR/ADR-0033-plain-language-contract|ADR-0033]]
+
+- [ ] `TASK-124`: Сбор погашенного техдолга (`DEBT-XXX`) из `TechDebt.md` и колонка «Назначение» в таблице артефактов (`scripts/kb_release.py`).
+- [ ] `TASK-125`: Двухуровневые генераторы `generate_release_markdown()` и `generate_public_release_notes()` со спойлером `<details>` и автоочисткой открытой части (`scripts/kb_release.py`).
+- [ ] `TASK-126`: Обновление контрактных тестов `tests/test_kb_release.py` и тест викиссылок внутри `<details>` в `tests/test_kb_lint.py`.
+- [ ] `TASK-127`: Синхронизация `.agents/skills/kb-release/SKILL.md`, Living Spec (`SPEC.md`, `README.md`), пересборка `install.py` и E2E-тесты.
+
+---
+
 ## 🔮 Перспективные направления (Future Horizons / Icebox)
 *Идеи и гипотезы, находящиеся на стадии осмысления. Номер фазы и декомпозиция на задачи присваиваются при взятии в активную проработку через Режим 1 (`/kb-plan`).*
 <!-- 💡 При появлении новой идеи не вносите сырые пункты вручную! Запустите '/kb-research <идея>', чтобы агент исследовал жизнеспособность, риски и ценность идеи (Режим 0: Discovery), оформил RESEARCH/ADR и автоматически занес валидированную инициативу в Icebox либо отклонил её. -->
@@ -452,7 +464,7 @@ tags:
 * 💡 **[P1] Трассировка «сценарий → тест»:** промоутирован в Фазу 33 — [[Plans/PLAN-030-wave-2-completion-evidence-review-and-deltas|PLAN-030]]; таблица в `TEMPLATE_TASK`, `/kb-complete` не закрывает задачу с непокрытыми сценариями (`KB-017`, WARN → ERROR для deep-трека).
 * 💡 **[P1] Review & Convergence Gate:** промоутирован в Фазу 33 — [[Plans/PLAN-030-wave-2-completion-evidence-review-and-deltas|PLAN-030]]; двухстадийное ревью (spec compliance → code quality), `review:`-блок с verdict/evidence, self vs independent vs human; сверка `git diff` ↔ ТЗ ↔ DoD и фиксация deviations (`KB-018`).
 * 💡 **[P1] Delta-спеки для brownfield:** промоутирован в Фазу 33 — [[Plans/PLAN-030-wave-2-completion-evidence-review-and-deltas|PLAN-030]]; `ADDED/MODIFIED/REMOVED` в ТЗ, синхронизация `SPEC.md`/архитектуры при завершении; закрывает разрыв с OpenSpec delta + archive (`KB-019`).
-* 💡 **[P1] Автоматизация двухуровневых релизных записок (`kb_release.py`):** адаптация генераторов `generate_release_markdown()` и `generate_public_release_notes()` под стандарт [[../03_Decisions_ADR/ADR-0034-user-centric-release-notes-and-collapsible-audit-standard|ADR-0034]] / [[../04_Research/RESEARCH-028-user-centric-release-notes-and-audit-separation|RESEARCH-028]]: автоматическая группировка задач под `<details>`, блоки ценности (Value) и формулировки дефектов на простом языке (Value Impact: High, User DX).
+* 💡 **[P1] Автоматизация двухуровневых релизных записок (`kb_release.py`):** промоутирован в Фазу 34 — [[Plans/PLAN-031-two-tier-user-centric-release-notes|PLAN-031]]; адаптация генераторов `generate_release_markdown()` и `generate_public_release_notes()` под стандарт [[../03_Decisions_ADR/ADR-0034-user-centric-release-notes-and-collapsible-audit-standard|ADR-0034]] / [[../04_Research/RESEARCH-028-user-centric-release-notes-and-audit-separation|RESEARCH-028]].
 
 ### 🌊 Волна 3 — Context & Ops (P2)
 
