@@ -102,6 +102,7 @@ flowchart TD
 * [[03_Decisions_ADR/ADR-0035-wave-1-deterministic-navigation-and-task-graph-standard|ADR-0035: Архитектурный стандарт Волны 1: детерминированная навигация (kb_state), граф зависимостей (depends_on) и консервативный автофикс]]
 * [[03_Decisions_ADR/ADR-0036-kb-lint-safe-autofix-standard|ADR-0036: Архитектурный стандарт безопасного автоисправления kb_lint --fix]]
 * [[03_Decisions_ADR/ADR-0037-wave-2-quality-and-evidence-standard|ADR-0037: Архитектурный стандарт Волны 2: Quality & Evidence (Spec Quality Gate, трассировка сценариев, двухстадийное ревью и дельта-спецификации)]]
+* [[03_Decisions_ADR/ADR-0038-wave-3-context-and-ops-standard|ADR-0038: Архитектурный стандарт Волны 3: Context & Ops (контекстный манифест, doctor/upgrade diff, opt-in resumable state и assess go/clarify/kill)]]
 
 ### 4. Исследования платформы (`04_Research/`)
 * [[04_Research/RESEARCH-001-ai-agent-ecosystem-and-ide-matrix|RESEARCH-001: Экосистема AI-агентов, сред разработки и открытых моделей]]
@@ -135,6 +136,7 @@ flowchart TD
 * [[04_Research/RESEARCH-029-wave-1-docs-integrity-and-deterministic-navigation|RESEARCH-029: Инженерная архитектура Волны 1: детерминированная навигация, граф зависимостей и безопасное автоисправление]]
 * [[04_Research/RESEARCH-030-kb-lint-safe-autofix|RESEARCH-030: Безопасное детерминированное автоисправление kb_lint --fix]]
 * [[04_Research/RESEARCH-031-wave-2-quality-and-evidence-architecture|RESEARCH-031: Инженерная архитектура Волны 2: Quality & Evidence (Spec Quality Gate, трассировка сценариев, двухстадийное ревью, дельта-спецификации и двухуровневые релизы)]]
+* [[04_Research/RESEARCH-032-wave-3-context-and-ops-architecture|RESEARCH-032: Инженерная архитектура Волны 3: Context & Ops (контекстный манифест, doctor/upgrade diff, resumable state и assess go/clarify/kill)]]
 
 ### 5. Тестирование и верификация (`05_Testing/`)
 * Чек-листы E2E UX, матрица тестирования инсталлятора на разных ОС и с разными стеками.

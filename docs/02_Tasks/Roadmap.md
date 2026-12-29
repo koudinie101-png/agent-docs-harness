@@ -460,11 +460,12 @@ tags:
 > ℹ️ **Волна 2 — Quality & Evidence (P1):** ✅ **Завершена.** Реализована в рамках [[Plans/PLAN-029-right-sizing-and-spec-quality-gate|Фазы 32]] (Right-Sizing `micro/standard/deep`, Spec Quality Gate, `KB-016`, `KB-020`; [[Releases/RELEASE-v0.30.0|v0.30.0]]), [[Plans/PLAN-030-wave-2-completion-evidence-review-and-deltas|Фазы 33]] (матрица «сценарий → тест» `KB-017`, двухстадийное ревью `KB-018`, Delta-спеки `KB-019`; [[Releases/RELEASE-v0.31.0|v0.31.0]]) и [[Plans/PLAN-031-two-tier-user-centric-release-notes|Фазы 34]] (двухуровневые заметки о релизах `kb_release.py`, колонка «Назначение», спойлер `<details>`; [[Releases/RELEASE-v0.32.0|v0.32.0]]). Нормативная база: [[../04_Research/RESEARCH-031-wave-2-quality-and-evidence-architecture|RESEARCH-031]], [[../03_Decisions_ADR/ADR-0037-wave-2-quality-and-evidence-standard|ADR-0037]], [[../04_Research/RESEARCH-028-user-centric-release-notes-and-audit-separation|RESEARCH-028]], [[../03_Decisions_ADR/ADR-0034-user-centric-release-notes-and-collapsible-audit-standard|ADR-0034]].
 
 ### 🌊 Волна 3 — Context & Ops (P2)
+> **Исследование архитектуры:** [[../04_Research/RESEARCH-032-wave-3-context-and-ops-architecture|RESEARCH-032: Архитектура Волны 3]] | **Стандарт:** [[../03_Decisions_ADR/ADR-0038-wave-3-context-and-ops-standard|ADR-0038: Стандарт Context & Ops]] (`verdict: go`)
 
-* 💡 **[P2] Контекстный манифест (`kb_state context TASK-XXX`):** релевантные ADR/research/patterns/techdebt/prior tasks по ссылкам, путям, символам и тегам; компактный вывод «почему включено»; борьба с амнезией без embeddings.
-* 💡 **[P2] `doctor` и upgrade diff:** `install.py --doctor` (версия, дрейф шаблонов/скиллов, адаптеры, lint, CI), `--update --dry-run` с diff и inventory артефактов.
-* 💡 **[P2] Resumable state:** `## Current State` / `next_action` в задаче, продолжение после сбоя; снижает потерю контекста в длинных задачах.
-* 💡 **[P2] Assess go/clarify/kill в `/kb-research`:** явное решение и критерии в `TEMPLATE_RESEARCH`; формализует воронку Icebox vs отказной ADR.
+* 💡 **[P2] Контекстный манифест (`kb_state context TASK-XXX`):** 🔬 валидирован (`RESEARCH-032`, `ADR-0038`); релевантные ADR/research/patterns/techdebt/prior tasks по 4 сигналам (ссылки, пути, символы, отфильтрованные теги), `reasons` («почему включено»), `--max-items` и `--json`.
+* 💡 **[P2] `doctor` и upgrade diff:** 🔬 валидирован (`RESEARCH-032`, `ADR-0038`); `HARNESS_VERSION` + `.agent-docs-harness.json` manifest, `install.py --doctor [--json]` (отдельно от `--report`), `plan_update()` и `--update --dry-run` (diff + inventory).
+* 💡 **[P2] Resumable state:** 🔬 валидирован (`RESEARCH-032`, `ADR-0038`); **opt-in** `next_action` и опциональная `## Current State` для `deep`/длинных задач + вывод в `kb_state.py next` (без нового обязательного `KB-XXX`).
+* 💡 **[P2] Assess go/clarify/kill в `/kb-research`:** 🔬 валидирован (`RESEARCH-032`, `ADR-0038`); поле `verdict: go | clarify | kill` в обеих копиях `TEMPLATE_RESEARCH.md` и 3-путевая маршрутизация в `/kb-research` (без ретро-правок старых заметок).
 
 ### 💡 Прочие идеи (без изменения приоритета)
 
