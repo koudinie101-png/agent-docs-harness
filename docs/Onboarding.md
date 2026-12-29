@@ -469,6 +469,19 @@ flowchart LR
 * **Граф зависимостей (`depends_on`):**
   Поле `depends_on: [TASK-XXX]` в frontmatter спецификаций задач управляет порядком реализации. Правило линтера `KB-010` механически проверяет отсутствие циклов и висячих ссылок.
 
+* **Контекстный манифест (`context`):**
+  ```bash
+  python3 scripts/kb_state.py context TASK-001 --max-items 10
+  python3 scripts/kb_state.py context TASK-001 --json
+  ```
+  Собирает релевантные задачи, дефекты, планы, ADR, исследования, строки `TechDebt.md` и паттерны `[TRG-XX]` по 4 детерминированным сигналам (`direct-link`, `shared-path`, `shared-symbol`, `shared-tag`) с объяснением «почему включено» (`reasons`, [[03_Decisions_ADR/ADR-0038-wave-3-context-and-ops-standard|ADR-0038]]).
+
+* **Opt-in Resumable State (`next_action`):**
+  Для длинных многосессионных задач можно добавить необязательное поле `next_action: "..."` во frontmatter или секцию `## Current State` / `## Текущее состояние`. Команда `kb_state.py next` покажет этот шаг автоматически (для коротких задач поле не требуется).
+
+* **Вердикт исследований (`verdict: go | clarify | kill`):**
+  Новые заметки `RESEARCH-XXX` (по `TEMPLATE_RESEARCH.md`) используют явный вердикт: `go` (в Icebox / ADR), `clarify` (оставить `in-progress` с открытыми вопросами/spike) или `kill` (отказной ADR).
+
 
 
 

@@ -448,7 +448,7 @@ tags:
 
 ---
 
-## Фаза 35: Контекстный манифест, opt-in resumable state и assess `go/clarify/kill` (P2) — ⏳ В планировании
+## Фаза 35: Контекстный манифест, opt-in resumable state и assess `go/clarify/kill` (P2) — ✅ Завершена
 **Цель:** Добавить детерминированный подбор контекста для задач (`kb_state.py context TASK-XXX`), необязательный `next_action` / `## Current State` для продолжения длинных задач и типизированный вердикт `go / clarify / kill` в `/kb-research` без новых обязательных гейтов и без внешних зависимостей.  
 **Первоисточник плана:** [[Plans/PLAN-032-context-manifest-resumable-state-and-assess|PLAN-032]]  
 **Нормативная база:** [[../04_Research/RESEARCH-032-wave-3-context-and-ops-architecture|RESEARCH-032]], [[../03_Decisions_ADR/ADR-0038-wave-3-context-and-ops-standard|ADR-0038]], [[../03_Decisions_ADR/ADR-0001-zero-dependencies-python-stdlib|ADR-0001]]
@@ -456,7 +456,7 @@ tags:
 - [x] [[Specs/35_ContextAndAssess/TASK-128-kb-state-context-manifest|TASK-128]]: Контекстный манифест `kb_state.py context TASK-XXX` (4 сигнала скоринга, стоп-лист тегов, `reasons`, `--max-items`, `--format text|json`) и unit-тесты (2026-12-29).
 - [x] [[Specs/35_ContextAndAssess/TASK-129-opt-in-resumable-state|TASK-129]]: Opt-in Resumable State в `scripts/kb_state.py` (`next_action` / `## Current State` → вывод в `kb_state.py next`) и unit-тесты (2026-12-29).
 - [x] [[Specs/35_ContextAndAssess/TASK-130-research-assess-go-clarify-kill|TASK-130]]: `Assess: go / clarify / kill` в обеих копиях `TEMPLATE_RESEARCH.md` и 3-путевая маршрутизация в `.agents/skills/kb-research/SKILL.md` (2026-12-29).
-- [ ] [[Specs/35_ContextAndAssess/TASK-131-integration-living-spec-bundle-and-e2e|TASK-131]]: Интеграция в `/kb-implement` и `Onboarding.md`, Living Spec (`SPEC.md`, `README.md`), пересборка `install.py` и E2E-тесты.
+- [x] [[Specs/35_ContextAndAssess/TASK-131-integration-living-spec-bundle-and-e2e|TASK-131]]: Интеграция в `/kb-implement` и `Onboarding.md`, Living Spec (`SPEC.md`, `README.md`), пересборка `install.py` и E2E-тесты (2026-12-29).
 
 ---
 

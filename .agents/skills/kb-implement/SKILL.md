@@ -17,6 +17,7 @@ Use on `/kb-implement <TASK-XXX | BUG-XXX>`.
 0. **Memory-First Check:** Read `docs/06_Memory/patterns.md` (if present) before editing; follow Windows/mock/API guards.
 1. **Sync & Context:**
    - If `TASK-XXX`: read `docs/02_Tasks/Specs/<Phase>/TASK-XXX-<slug>.md` (scope and Verification Plan).
+     * **Context Manifest (optional):** run `python scripts/kb_state.py context TASK-XXX` to surface related ADRs, debts, patterns, and prior tasks with reasons.
      * **Spec Quality Gate (`KB-016` Preflight):** Scan for `[NEEDS CLARIFICATION: ...]`. If found, **STOP IMMEDIATELY (Stop & Yield)**: do NOT edit code; ask user to resolve markers first.
      * **Deep-Risk Check (`KB-020`):** If tags include `architecture`/`security`/`migration`/`public-api`, verify `parent_plan` is set.
    - If `BUG-XXX`: read `docs/02_Tasks/Bugs/BUG-XXX-<slug>.md` (repro & RCA).

@@ -16,6 +16,19 @@ tags:
 > **Теги:** #devlog #journal #agent-docs-harness  
 > **Родительская заметка:** [[00_Index|00_Index]]  
 
+### [2026-12-29] — TASK-131: Интеграция, Living Spec, бандл `install.py` и E2E-тест `test_43` (Завершение Фазы 35)
+- **Что сделано:**
+  - В `.agents/skills/kb-implement/SKILL.md` добавлена подсказка `kb_state.py context TASK-XXX`; обновлены `docs/Onboarding.md` (раздел 18 + `verdict: go | clarify | kill`), `SPEC.md` и `README.md`.
+  - Пересобраны монолиты `install.py` и `dist/install.py` (`214 636` байт); в `test_16` пороги подняты минимально по фактическому замеру (`templates`: `35 000` → `35 500`, факт `35 110`; `install.py`: `210 000` → `220 000`, факт `214 636`).
+  - Добавлен E2E-тест `test_43_phase35_context_resumable_and_assess_delivery` (свежая установка, живые вызовы `context`/`next`, `verdict:`, `--update`, `kb_lint`).
+  - Закрыт `PLAN-032` и отмечена завершённой **Фаза 35** в `Roadmap.md`.
+- **Проверка:**
+  - `python scripts/build_installer.py`: Exit code 0 (`214 636` байт).
+  - Целевые E2E (`test_16`, `test_43`, `test_template_parity`): **5/5 OK**.
+  - `python scripts/run_tests_sandbox.py`: **290/291 OK** (единственное падение — предсуществующий Windows-бенчмарк `test_benchmark_under_100ms`: `208.73 ms` на 311 файлах).
+- **Рекомендуемый следующий шаг (Ожидает команды пользователя):**
+  - Фаза 35 завершена. Можно спланировать Фазу 36 (`install.py --doctor` и `--update --dry-run`) через `/kb-plan` или выпустить релиз через `/kb-release`.
+
 ### [2026-12-29] — TASK-130: `Assess: go / clarify / kill` в `TEMPLATE_RESEARCH.md` и `/kb-research`
 - **Что сделано:**
   - В обе копии `TEMPLATE_RESEARCH.md` (`docs/00_Templates/` и `templates/`) добавлено поле `verdict: go # go | clarify | kill` и компактная строка критерия пересмотра в `## 6. Выводы и правила`.

@@ -193,9 +193,10 @@ The harness bundles and automatically deploys 12 canonical AI agent skills into 
   ```
 * **Deterministic Navigation Engine (`scripts/kb_state.py`):** Resolves the project state and deterministically computes the single next action across 5 priority tiers (in-progress task -> release blocker bug -> ready planned task -> release -> deadlock detection):
   ```bash
-  python3 scripts/kb_state.py next         # single next action in plain text
+  python3 scripts/kb_state.py next         # single next action in plain text (shows opt-in next_action if set)
   python3 scripts/kb_state.py next --json  # machine-readable JSON for agents/CI
   python3 scripts/kb_state.py status       # phase status, progress counts & blockers
+  python3 scripts/kb_state.py context TASK-001 --max-items 10  # ranked related ADRs/debt/patterns with reasons
   ```
 
 ### 4. Agent Configuration & Rule Files (Thin Forwarders Pattern)

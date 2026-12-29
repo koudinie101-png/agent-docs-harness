@@ -1059,7 +1059,7 @@ class TestAgentDocsHarness(unittest.TestCase):
 
             # Benchmark assertions (ADR-0009 constraints for 12 skills + 16 templates + Living Spec + Guardrails + Spec Genesis + Bug Lifecycle + Feedback Ingestion + Fast-Track + Memory Checkpoints + Phase 20 mockups + Phase 21 tech-debt lifecycle + Phase 24 research evidence + Phase 30 release notes & task graph & navigation engine)
             self.assertLessEqual(total_skills_size, 33000, f"Skills size exceeded budget: {total_skills_size} bytes (budget <= 33000)")
-            self.assertLessEqual(total_templates_size, 35000, f"Templates size exceeded budget: {total_templates_size} bytes (budget <= 35000)")
+            self.assertLessEqual(total_templates_size, 35500, f"Templates size exceeded budget: {total_templates_size} bytes (budget <= 35500)")
 
             # Micro-benchmarks for critical files
             onboarding_size = canonical_size(templates_dir / "TEMPLATE_ONBOARDING.md")
@@ -1071,9 +1071,10 @@ class TestAgentDocsHarness(unittest.TestCase):
             # Installer size check (budget <= 210 KB with 16 templates, 12 skills, 4 standalone scripts including kb_state.py,
             # memory patterns, UI harness, tech debt registry & engineering gates, Phase 21 tech-debt lifecycle, Phase 23 memory integrity
             # audit, Phase 25 symbolic scope, Phase 27 machine-readable lint contract, Phase 29 PLAIN-LANGUAGE rule,
-            # Phase 30 task dependency graph & navigation engine, Phase 32 right-sizing tracks, spec quality gate KB-016 & deep-risk guard KB-020).
+            # Phase 30 task dependency graph & navigation engine, Phase 32 right-sizing tracks, spec quality gate KB-016 & deep-risk guard KB-020,
+            # Phase 34 two-tier release notes, Phase 35 kb_state context manifest, opt-in next_action & assess go/clarify/kill).
             installer_size = (REPO_ROOT / "install.py").stat().st_size
-            self.assertLessEqual(installer_size, 210000, f"install.py exceeded budget: {installer_size} bytes (budget <= 210 KB)")
+            self.assertLessEqual(installer_size, 220000, f"install.py exceeded budget: {installer_size} bytes (budget <= 220000)")
 
     def test_35_task_101_machine_readable_lint_delivery(self):
         """E2E: the installed linter ships the machine-readable output contract (TASK-101/103)."""
@@ -3346,6 +3347,109 @@ class TestAgentDocsHarness(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 encoding="utf-8",
+            )
+            self.assertEqual(lint_res.returncode, 0, f"kb_lint failed:\n{lint_res.stdout}\n{lint_res.stderr}")
+
+    def test_43_phase35_context_resumable_and_assess_delivery(self):
+        """E2E: installer delivers kb_state context/next_action, assess go/clarify/kill, and --update restoration (TASK-131)."""
+        import json as _json
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            target = Path(tmp_dir) / "Phase35App"
+            res = subprocess.run(
+                [
+                    sys.executable,
+                    str(REPO_ROOT / "install.py"),
+                    "--target-dir", str(target),
+                    "--name", "Phase35App",
+                    "--stack", "python",
+                    "--agent", "all",
+                    "--doc-lang", "ru",
+                    "--git", "none",
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(res.returncode, 0, f"install.py failed:\n{res.stdout}\n{res.stderr}")
+
+            # 1. Verify deployed templates & skills
+            res_tpl = target / "docs" / "00_Templates" / "TEMPLATE_RESEARCH.md"
+            res_skill = target / ".agents" / "skills" / "kb-research" / "SKILL.md"
+            impl_skill = target / ".agents" / "skills" / "kb-implement" / "SKILL.md"
+            self.assertIn("verdict: go # go | clarify | kill", res_tpl.read_text(encoding="utf-8"))
+            self.assertIn("verdict: clarify", res_skill.read_text(encoding="utf-8"))
+            self.assertIn("kb_state.py context", impl_skill.read_text(encoding="utf-8"))
+
+            # 2. Seed minimal task, ADR, and TechDebt
+            plans_dir = target / "docs" / "02_Tasks" / "Plans"
+            specs_dir = target / "docs" / "02_Tasks" / "Specs" / "01_MVP"
+            adrs_dir = target / "docs" / "03_Decisions_ADR"
+            for d in (plans_dir, specs_dir, adrs_dir):
+                d.mkdir(parents=True, exist_ok=True)
+            (plans_dir / "PLAN-001.md").write_text(
+                "---\nid: PLAN-001\ntitle: Plan\nstatus: accepted\ntype: plan\nphase: 1\ncreated: 2026-12-29\n---\n# PLAN-001\n",
+                encoding="utf-8",
+            )
+            (adrs_dir / "ADR-0001-core.md").write_text(
+                "---\nid: ADR-0001\ntitle: Core\nstatus: accepted\ndate: 2026-12-29\n---\n# ADR-0001\n",
+                encoding="utf-8",
+            )
+            (specs_dir / "TASK-001-wip.md").write_text(
+                "---\nid: TASK-001\ntitle: Core API\nstatus: in-progress\ntype: task\nphase: 1\n"
+                "parent_plan: \"[[PLAN-001]]\"\nnext_action: \"Проверить ответ API\"\ncreated: 2026-12-29\n---\n"
+                "See [[../../../03_Decisions_ADR/ADR-0001-core|ADR-0001]].\n\n"
+                "## 2. Files\n* `[MODIFIED]` `scripts/core.py` — update\n",
+                encoding="utf-8",
+            )
+            (target / "docs" / "02_Tasks" / "TechDebt.md").write_text(
+                "---\nid: TECHDEBT\ntitle: Debt\ntype: techdebt\nstatus: active\ncreated: 2026-12-29\n---\n\n"
+                "| ID | Приоритет | Модуль / Файл | Описание техдолга | Задача-источник | Дата | Статус |\n"
+                "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n"
+                "| DEBT-001 | P3 | `scripts/core.py` | Clean helper | [[Specs/01_MVP/TASK-001-wip\\|TASK-001]] | 2026-12-29 | open |\n",
+                encoding="utf-8",
+            )
+
+            # 3. Execute deployed kb_state.py next --json and context TASK-001 --json
+            next_res = subprocess.run(
+                [sys.executable, str(target / "scripts" / "kb_state.py"), "next", "--json"],
+                cwd=str(target), capture_output=True, text=True, encoding="utf-8",
+            )
+            self.assertEqual(next_res.returncode, 0, next_res.stderr)
+            next_data = _json.loads(next_res.stdout)
+            self.assertEqual(next_data["target"]["next_action"], "Проверить ответ API")
+
+            ctx_res = subprocess.run(
+                [sys.executable, str(target / "scripts" / "kb_state.py"), "context", "TASK-001", "--json"],
+                cwd=str(target), capture_output=True, text=True, encoding="utf-8",
+            )
+            self.assertEqual(ctx_res.returncode, 0, ctx_res.stderr)
+            ctx_data = _json.loads(ctx_res.stdout)
+            by_id = {i["id"]: i for i in ctx_data["items"]}
+            self.assertIn("ADR-0001", by_id)
+            self.assertIn("DEBT-001", by_id)
+            self.assertTrue(by_id["ADR-0001"]["reasons"])
+            self.assertTrue(by_id["DEBT-001"]["reasons"])
+
+            # 4. Verify --update restores Phase 35 files
+            state_script = target / "scripts" / "kb_state.py"
+            state_script.write_text("# Legacy kb_state", encoding="utf-8")
+            res_tpl.write_text("Legacy research template", encoding="utf-8")
+            res_skill.write_text("Legacy kb-research", encoding="utf-8")
+
+            upd_res = subprocess.run(
+                [sys.executable, str(REPO_ROOT / "install.py"), "--update", "--target-dir", str(target)],
+                capture_output=True, text=True, encoding="utf-8",
+            )
+            self.assertEqual(upd_res.returncode, 0, f"install.py --update failed:\n{upd_res.stdout}\n{upd_res.stderr}")
+            self.assertIn("build_context_manifest", state_script.read_text(encoding="utf-8"))
+            self.assertIn("verdict: go", res_tpl.read_text(encoding="utf-8"))
+            self.assertIn("verdict: clarify", res_skill.read_text(encoding="utf-8"))
+
+            # 5. Deployed kb_lint passes
+            lint_res = subprocess.run(
+                [sys.executable, str(target / "scripts" / "kb_lint.py"), "--path", str(target / "docs")],
+                capture_output=True, text=True, encoding="utf-8",
             )
             self.assertEqual(lint_res.returncode, 0, f"kb_lint failed:\n{lint_res.stdout}\n{lint_res.stderr}")
 

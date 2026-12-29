@@ -1,7 +1,7 @@
 ---
 id: PLAN-032
 title: "Контекстный манифест, opt-in resumable state и assess go/clarify/kill (Фаза 35)"
-status: accepted
+status: completed
 type: plan
 phase: 35
 track: standard
@@ -22,7 +22,7 @@ kanban: "[[../Kanban|Канбан-доска]]"
 
 # 📋 План: PLAN-032 — Контекстный манифест, opt-in resumable state и assess `go/clarify/kill`
 
-> **ID:** PLAN-032 | **Статус:** Согласовано | **Фаза:** 35 | **Трек:** `standard`  
+> **ID:** PLAN-032 | **Статус:** Завершено | **Фаза:** 35 | **Трек:** `standard`  
 > **Спецификация:** [[../../SPEC|SPEC.md]] | **Канбан:** [[../Kanban|Канбан-доска]] | **Дорожная карта:** [[../Roadmap|Дорожная карта]]  
 > **Нормативная база:** [[../../04_Research/RESEARCH-032-wave-3-context-and-ops-architecture|RESEARCH-032]], [[../../03_Decisions_ADR/ADR-0038-wave-3-context-and-ops-standard|ADR-0038]], [[../../03_Decisions_ADR/ADR-0001-zero-dependencies-python-stdlib|ADR-0001]], [[../../03_Decisions_ADR/ADR-0009-high-snr-token-architecture-and-context-efficiency|ADR-0009]]
 
@@ -48,7 +48,7 @@ kanban: "[[../Kanban|Канбан-доска]]"
 
 ### Research Basis & Unvalidated Assumptions
 * **Известно (проверено):**
-  - `RESEARCH-032` и `ADR-0038` утверждены (`verdict: go`, `status: accepted`).
+  - `RESEARCH-032` и `ADR-0038` утверждены (`verdict: go`, `status: completed`).
   - Текущие бюджеты измерены напрямую: `install.py` — `209 184 / 210 000 B`, `.agents/skills/*/SKILL.md` — `30 706 / 33 000 B`, `docs/00_Templates/*.md` — `35 041 B` (LF).
 * **Не проверено (гипотезы):**
   - Точность детерминированного скоринга `context` (гипотеза H1 из `RESEARCH-032`) на реальных задачах текущего репозитория.
@@ -78,10 +78,10 @@ kanban: "[[../Kanban|Канбан-доска]]"
 Неприменимо — задача затрагивает CLI-утилиту и шаблоны Markdown без GUI/TUI.
 
 ## 4. Декомпозиция задач (Task Breakdown)
-- [ ] `TASK-128`: Контекстный манифест `kb_state.py context TASK-XXX` (4 сигнала скоринга, стоп-лист тегов, `reasons`, `--max-items`, `--format text|json`) и unit-тесты в `tests/test_kb_state.py`.
-- [ ] `TASK-129`: Opt-in Resumable State в `scripts/kb_state.py` (чтение `next_action` из frontmatter или `## Current State` для `in-progress` задач, вывод в `next` text/JSON) и unit-тесты в `tests/test_kb_state.py`.
-- [ ] `TASK-130`: `Assess: go / clarify / kill` в обеих копиях `TEMPLATE_RESEARCH.md` и 3-путевая маршрутизация в `.agents/skills/kb-research/SKILL.md` (с проверкой паритета).
-- [ ] `TASK-131`: Интеграция в `/kb-implement` и `docs/Onboarding.md`, синхронизация `SPEC.md`/`README.md`, пересборка `install.py`/`dist/install.py` (контроль/корректировка `test_16`) и E2E-тест доставки `test_43` в `tests/test_installer.py`.
+- [x] [[../Specs/35_ContextAndAssess/TASK-128-kb-state-context-manifest|TASK-128]]: Контекстный манифест `kb_state.py context TASK-XXX` (4 сигнала скоринга, стоп-лист тегов, `reasons`, `--max-items`, `--format text|json`) и unit-тесты в `tests/test_kb_state.py`.
+- [x] [[../Specs/35_ContextAndAssess/TASK-129-opt-in-resumable-state|TASK-129]]: Opt-in Resumable State в `scripts/kb_state.py` (чтение `next_action` из frontmatter или `## Current State` для `in-progress` задач, вывод в `next` text/JSON) и unit-тесты в `tests/test_kb_state.py`.
+- [x] [[../Specs/35_ContextAndAssess/TASK-130-research-assess-go-clarify-kill|TASK-130]]: `Assess: go / clarify / kill` в обеих копиях `TEMPLATE_RESEARCH.md` и 3-путевая маршрутизация в `.agents/skills/kb-research/SKILL.md` (с проверкой паритета).
+- [x] [[../Specs/35_ContextAndAssess/TASK-131-integration-living-spec-bundle-and-e2e|TASK-131]]: Интеграция в `/kb-implement` и `docs/Onboarding.md`, синхронизация `SPEC.md`/`README.md`, пересборка `install.py`/`dist/install.py` (контроль/корректировка `test_16`) и E2E-тест доставки `test_43` в `tests/test_installer.py`.
 
 ## 5. Критерии приемки плана (DoD Режима 1)
 - [x] Концепция согласована с пользователем (READ-ONLY, без кода).
