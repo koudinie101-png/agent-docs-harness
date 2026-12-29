@@ -40,6 +40,15 @@ class TemplateParityTest(unittest.TestCase):
                     ))[:25])
                     self.fail("template copies drifted: %s\n%s" % (name, diff))
 
+    def test_research_assess_contract(self):
+        for tpl_path in (BUNDLE_DIR / "TEMPLATE_RESEARCH.md", DOCS_DIR / "TEMPLATE_RESEARCH.md"):
+            txt = tpl_path.read_text(encoding="utf-8")
+            self.assertIn("verdict: go # go | clarify | kill", txt, str(tpl_path))
+            self.assertIn("Assess:", txt, str(tpl_path))
+        skill_txt = (REPO_ROOT / ".agents" / "skills" / "kb-research" / "SKILL.md").read_text(encoding="utf-8")
+        for token in ("verdict: go", "verdict: clarify", "verdict: kill"):
+            self.assertIn(token, skill_txt)
+
 
 if __name__ == "__main__":
     unittest.main()

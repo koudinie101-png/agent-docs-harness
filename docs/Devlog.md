@@ -16,6 +16,17 @@ tags:
 > **Теги:** #devlog #journal #agent-docs-harness  
 > **Родительская заметка:** [[00_Index|00_Index]]  
 
+### [2026-12-29] — TASK-130: `Assess: go / clarify / kill` в `TEMPLATE_RESEARCH.md` и `/kb-research`
+- **Что сделано:**
+  - В обе копии `TEMPLATE_RESEARCH.md` (`docs/00_Templates/` и `templates/`) добавлено поле `verdict: go # go | clarify | kill` и компактная строка критерия пересмотра в `## 6. Выводы и правила`.
+  - В `.agents/skills/kb-research/SKILL.md` оформлена 3-путевая маршрутизация (`go` → Icebox/ADR, `clarify` → `in-progress` + открытые вопросы/spike, `kill` → rejected ADR).
+  - В `tests/test_template_parity.py` добавлен тест `test_research_assess_contract`. Старые `RESEARCH-001…RESEARCH-032` не изменялись.
+- **Проверка:**
+  - `python -m py_compile tests/test_template_parity.py`: Exit code 0.
+  - `python -m unittest tests/test_template_parity.py -v`: **3/3 OK** (0.054s).
+- **Рекомендуемый следующий шаг (Ожидает команды пользователя):**
+  - Можно переходить к финальной задаче Фазы 35: `/kb-task TASK-131`.
+
 ### [2026-12-29] — TASK-129: Opt-in Resumable State (`next_action` / `## Current State`)
 - **Что сделано:**
   - В `scripts/kb_state.py` добавлена функция `extract_next_action()`, вызываемая только для выбранной `in-progress` задачи (приоритет: YAML frontmatter `next_action`, затем секция `## Current State` / `## Текущее состояние` с маскированием кодовых блоков и HTML-комментариев).

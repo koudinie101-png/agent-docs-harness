@@ -15,9 +15,9 @@ kanban-plugin: basic
 
 ## ⏳ В работе (In Progress)
 
-- [ ] [[Specs/35_ContextAndAssess/TASK-130-research-assess-go-clarify-kill|TASK-130]]: `Assess: go / clarify / kill` в обеих копиях `TEMPLATE_RESEARCH.md` и `/kb-research` #task #phase35 #wave-3 #kb-research
-
 ## ✅ Готово (Done)
+
+- [x] [[Specs/35_ContextAndAssess/TASK-130-research-assess-go-clarify-kill|TASK-130]]: `Assess: go / clarify / kill` в обеих копиях `TEMPLATE_RESEARCH.md` и `/kb-research` (2026-12-29) #task #phase35 #wave-3 #kb-research
 
 - [x] [[Specs/35_ContextAndAssess/TASK-129-opt-in-resumable-state|TASK-129]]: Opt-in Resumable State (`next_action` / `## Current State`) в `scripts/kb_state.py` (2026-12-29) #task #phase35 #wave-3 #resumable-state
 

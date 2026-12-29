@@ -20,10 +20,12 @@ Use when validating new ideas, testing technical hypotheses, exploring architect
      - Update `SPEC.md` status to `status: active`.
      - Populate Section 2 of `SPEC.md` with chosen tech stack, build/test commands, and architectural layers.
      - Synchronize `README.md` with factual quickstart commands.
-   - **Validated & Approved:**
+   - **`verdict: go` (Validated & Approved):**
      - If architectural impact: invoke `/kb-adr` to record accepted `ADR-XXXX`.
      - Register validated initiative in `## 🔮 Перспективные направления (Future Horizons / Icebox)` in `docs/02_Tasks/Roadmap.md` with wikilinks and Value Impact rating.
-   - **Unviable / Overengineered (Rejected):**
+   - **`verdict: clarify` (Needs Evidence / Spike):**
+     - Do NOT add to Icebox yet; keep `status: in-progress`, document open `[NEEDS CLARIFICATION: ...]` questions, required spike/measurement, and revisit criteria.
+   - **`verdict: kill` (Unviable / Overengineered / Rejected):**
      - Invoke `/kb-adr` to record rejected ADR (`status: rejected`).
      - Register entry in `## 🚫 Отклоненные архитектурные идеи (Rejected Alternatives)` in `docs/02_Tasks/Roadmap.md` with link to ADR.
 5. **Index & Git Sync:**

@@ -2,6 +2,7 @@
 id: RESEARCH-XXX
 title: "[Тема исследования платформы]"
 status: completed # in-progress | completed
+verdict: go # go | clarify | kill
 created: 2026-09-26
 updated: 2026-09-26
 tags:
@@ -41,4 +42,5 @@ related_adrs: []
 * **[Вариант]:** <!-- Причины отказа во избежание повторных ошибок -->
 
 ## 6. Выводы и правила
+<!-- Assess: go (Icebox/ADR) | clarify (in-progress + spike/вопросы) | kill (rejected ADR); критерий пересмотра -->
 <!-- Правила для проекта. Нужен ли отдельный отказной ADR? -->

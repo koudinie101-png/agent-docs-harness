@@ -1,7 +1,7 @@
 ---
 id: TASK-130
 title: "Assess go/clarify/kill в TEMPLATE_RESEARCH.md и /kb-research"
-status: planned
+status: done
 type: task
 phase: 35
 track: standard
@@ -19,17 +19,20 @@ tags:
   - kb-research
   - templates
 review:
-  status: pending
+  status: passed
   reviewer: self
-  verdict: PENDING
-  evidence: []
+  verdict: PASS
+  evidence:
+    - "python -m py_compile tests/test_template_parity.py -> Exit 0"
+    - "python -m unittest tests/test_template_parity.py -v -> 3/3 OK"
+    - "git diff --name-status matches TASK-130 scope: TEMPLATE_RESEARCH.md (both copies), kb-research/SKILL.md, test_template_parity.py"
   deviations: []
 kanban: "[[../../Kanban|Канбан-доска]]"
 ---
 
 # 🛠️ Спецификация: TASK-130 — `Assess: go / clarify / kill` в `TEMPLATE_RESEARCH.md` и `/kb-research`
 
-> **ID:** TASK-130 | **Статус:** К реализации | **Трек:** `standard`  
+> **ID:** TASK-130 | **Статус:** Выполнено | **Трек:** `standard`  
 > **План:** [[../../Plans/PLAN-032-context-manifest-resumable-state-and-assess|PLAN-032]] | **Канбан:** [[../../Kanban|Канбан-доска]]  
 > **Нормативная база:** [[../../../04_Research/RESEARCH-032-wave-3-context-and-ops-architecture|RESEARCH-032]], [[../../../03_Decisions_ADR/ADR-0038-wave-3-context-and-ops-standard|ADR-0038 (§2.4)]]
 
@@ -78,19 +81,19 @@ verdict: go # go | clarify | kill
 - Объём правок минимален (~150–250 байт), чтобы не превысить лимиты `test_16` (`templates/` и `skills/`).
 
 ## 4. План верификации (Verification Plan)
-- [ ] Синтаксис: `python -m py_compile tests/test_template_parity.py`
-- [ ] Паритет и контракт: `python -m unittest tests/test_template_parity.py -v` (100% pass)
-- [ ] Линт БЗ: `python scripts/kb_lint.py --path docs` (Exit code 0)
+- [x] Синтаксис: `python -m py_compile tests/test_template_parity.py` (Exit code 0)
+- [x] Паритет и контракт: `python -m unittest tests/test_template_parity.py -v` (3/3 OK)
+- [x] Линт БЗ: `python scripts/kb_lint.py --path docs` (Exit code 0)
 
 ### Матрица трассировки «Сценарий → Тест»
 | Сценарий (Acceptance Scenario) | Проверяющий тест / команда | Статус |
 | :--- | :--- | :--- |
-| Все 16 шаблонов в `templates/` и `docs/00_Templates/` байт-в-байт идентичны (включая обновлённый `TEMPLATE_RESEARCH.md`) | `TemplateParityTest.test_markdown_contents_match` | [ ] |
-| Обе копии `TEMPLATE_RESEARCH.md` содержат `verdict:` (`go \| clarify \| kill`), а `kb-research/SKILL.md` маршрутизирует все 3 исхода | `TemplateParityTest.test_research_assess_contract` | [ ] |
-| База знаний (включая старые `RESEARCH-*` без `verdict`) проходит `kb_lint` без ошибок | `python scripts/kb_lint.py --path docs` | [ ] |
+| Все 16 шаблонов в `templates/` и `docs/00_Templates/` байт-в-байт идентичны (включая обновлённый `TEMPLATE_RESEARCH.md`) | `TemplateParityTest.test_markdown_contents_match` | [x] |
+| Обе копии `TEMPLATE_RESEARCH.md` содержат `verdict:` (`go \| clarify \| kill`), а `kb-research/SKILL.md` маршрутизирует все 3 исхода | `TemplateParityTest.test_research_assess_contract` | [x] |
+| База знаний (включая старые `RESEARCH-*` без `verdict`) проходит `kb_lint` без ошибок | `python scripts/kb_lint.py --path docs` | [x] |
 
 ## 5. Критерии готовности (DoD)
-- [ ] Правки внесены строго по ТЗ, старые `RESEARCH-*` не затронуты.
-- [ ] Все пункты Плана верификации и матрицы трассировки пройдены.
-- [ ] Блок `review:` заполнен по итогам проверки, статус обновлён в ТЗ (`done`), Канбане (`Done`) и Дорожной карте (`[x]`).
-- [ ] Запись добавлена в `Devlog.md`.
+- [x] Правки внесены строго по ТЗ, старые `RESEARCH-*` не затронуты.
+- [x] Все пункты Плана верификации и матрицы трассировки пройдены.
+- [x] Блок `review:` заполнен по итогам проверки, статус обновлён в ТЗ (`done`), Канбане (`Done`) и Дорожной карте (`[x]`).
+- [x] Запись добавлена в `Devlog.md`.
