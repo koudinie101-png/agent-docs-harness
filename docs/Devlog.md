@@ -16,6 +16,21 @@ tags:
 > **Теги:** #devlog #journal #agent-docs-harness  
 > **Родительская заметка:** [[00_Index|00_Index]]  
 
+### [2026-12-29] — Релиз v0.33.0: Завершение Фазы 35 (Волна 3: контекстный манифест, opt-in resumable state и assess go/clarify/kill)
+- **Что сделано:**
+  - Опубликован минорный релиз `v0.33.0`, завершающий **Фазу 35** (`TASK-128`–`TASK-131`, `PLAN-032`, `ADR-0038`).
+  - Сгенерированы внутренний отчёт [[02_Tasks/Releases/RELEASE-v0.33.0|RELEASE-v0.33.0.md]] и публичные примечания `dist/RELEASE_NOTES.md`.
+  - Обновлён `CHANGELOG.md` (Keep a Changelog) и привязан официальный релиз в `Roadmap.md`.
+  - Зафиксирован артефакт дистрибутива:
+    * `dist/install.py`: 209.6 КБ (`214 636` байт), SHA-256 `06b08d5b1d7c5cd00db7b1209be0a2f73c67a1cb9db4a01ba1403a35622ef598`.
+- **Проверка:**
+  - `python scripts/build_release.py`: OK (`214 636` байт).
+  - `python scripts/run_tests_sandbox.py`: **290/291 OK** (единственное падение — предсуществующий Windows-бенчмарк `test_benchmark_under_100ms`).
+  - `python scripts/kb_lint.py --path docs`: 312 файлов, 0 ошибок.
+  - Создан тег `v0.33.0` и опубликован GitHub Release.
+- **Рекомендуемый следующий шаг (Ожидает команды пользователя):**
+  - Можно спланировать Фазу 36 (`install.py --doctor` и `--update --dry-run`) через `/kb-plan Фаза 36`.
+
 ### [2026-12-29] — TASK-131: Интеграция, Living Spec, бандл `install.py` и E2E-тест `test_43` (Завершение Фазы 35)
 - **Что сделано:**
   - В `.agents/skills/kb-implement/SKILL.md` добавлена подсказка `kb_state.py context TASK-XXX`; обновлены `docs/Onboarding.md` (раздел 18 + `verdict: go | clarify | kill`), `SPEC.md` и `README.md`.

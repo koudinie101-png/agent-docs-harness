@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.33.0] - 2026-12-29
+
+### Added
+- **Context Manifest (`scripts/kb_state.py context TASK-XXX`)** (Phase 35, Wave 3, P2; TASK-128, ADR-0038):
+  - Deterministic zero-dependency ranking across 4 signals (`direct-link +10`, `shared-path +6`, `shared-symbol +4`, `shared-tag +2`) with meta-tag stop-list, `_SAFE_PATH_RE`, `_SYMBOL_STOP_WORDS`, explicit `reasons`, `--max-items`, and `text`/`json` output.
+  - Indexes `Specs/`, `Bugs/`, `Plans/`, `03_Decisions_ADR/`, `04_Research/`, `TechDebt.md` rows (escaped `\|`-safe), and `[TRG-XX]` patterns from `06_Memory/patterns.md`.
+- **Opt-in Resumable State (`next_action` / `## Current State`)** (Phase 35, Wave 3, P2; TASK-129, ADR-0038):
+  - Reads optional `next_action` from YAML frontmatter or `## Current State` / `## Текущее состояние` (code fences/comments masked) for the active `in-progress` task and surfaces it in `kb_state.py next` (text & JSON) without modifying `TEMPLATE_TASK.md` or adding a mandatory lint gate.
+- **Research Assess Verdict (`go / clarify / kill`)** (Phase 35, Wave 3, P2; TASK-130, ADR-0038):
+  - Added `verdict: go # go | clarify | kill` and revisit hint to both copies of `TEMPLATE_RESEARCH.md` and updated `.agents/skills/kb-research/SKILL.md` with 3-way routing (`clarify` stays `in-progress` with open questions/spike). Historical `RESEARCH-001…RESEARCH-032` notes remain untouched.
+
+### Changed
+- Integrated `kb_state.py context` hint into `.agents/skills/kb-implement/SKILL.md`; synchronized `docs/Onboarding.md`, `SPEC.md`, and `README.md` (TASK-131).
+- Rebuilt monolithic installer `install.py` & `dist/install.py` (`209.6 KB` / `214 636 B`, SHA-256 `06b08d5b1d7c5cd00db7b1209be0a2f73c67a1cb9db4a01ba1403a35622ef598`), adjusted `test_16` budgets minimally (`templates <= 35 500 B`, `install.py <= 220 000 B`), and added E2E test `test_43_phase35_context_resumable_and_assess_delivery` (**290/291 passing**; pre-existing Windows benchmark `test_benchmark_under_100ms` exceeded 100 ms on 311 files).
+
 ## [0.32.0] - 2026-12-29
 
 ### Added

@@ -451,7 +451,8 @@ tags:
 ## Фаза 35: Контекстный манифест, opt-in resumable state и assess `go/clarify/kill` (P2) — ✅ Завершена
 **Цель:** Добавить детерминированный подбор контекста для задач (`kb_state.py context TASK-XXX`), необязательный `next_action` / `## Current State` для продолжения длинных задач и типизированный вердикт `go / clarify / kill` в `/kb-research` без новых обязательных гейтов и без внешних зависимостей.  
 **Первоисточник плана:** [[Plans/PLAN-032-context-manifest-resumable-state-and-assess|PLAN-032]]  
-**Нормативная база:** [[../04_Research/RESEARCH-032-wave-3-context-and-ops-architecture|RESEARCH-032]], [[../03_Decisions_ADR/ADR-0038-wave-3-context-and-ops-standard|ADR-0038]], [[../03_Decisions_ADR/ADR-0001-zero-dependencies-python-stdlib|ADR-0001]]
+**Нормативная база:** [[../04_Research/RESEARCH-032-wave-3-context-and-ops-architecture|RESEARCH-032]], [[../03_Decisions_ADR/ADR-0038-wave-3-context-and-ops-standard|ADR-0038]], [[../03_Decisions_ADR/ADR-0001-zero-dependencies-python-stdlib|ADR-0001]]  
+**Официальный релиз:** [[Releases/RELEASE-v0.33.0|v0.33.0]]
 
 - [x] [[Specs/35_ContextAndAssess/TASK-128-kb-state-context-manifest|TASK-128]]: Контекстный манифест `kb_state.py context TASK-XXX` (4 сигнала скоринга, стоп-лист тегов, `reasons`, `--max-items`, `--format text|json`) и unit-тесты (2026-12-29).
 - [x] [[Specs/35_ContextAndAssess/TASK-129-opt-in-resumable-state|TASK-129]]: Opt-in Resumable State в `scripts/kb_state.py` (`next_action` / `## Current State` → вывод в `kb_state.py next`) и unit-тесты (2026-12-29).
