@@ -11,10 +11,11 @@ kanban-plugin: basic
 ## 📥 Бэклог (Backlog)
 
 - [ ] [[Plans/PLAN-032-context-manifest-resumable-state-and-assess|План: Фаза 35 — Контекстный манифест, opt-in resumable state и assess go/clarify/kill (P2)]] #plan #phase35 #wave-3 #context-manifest #resumable-state #kb-research
-- [ ] `TASK-130`: `Assess: go / clarify / kill` в обеих копиях `TEMPLATE_RESEARCH.md` и `/kb-research` #task #phase35 #wave-3 #kb-research
 - [ ] `TASK-131`: Интеграция в `/kb-implement`, `Onboarding.md`, Living Spec, бандл `install.py` и E2E-тест `test_43` #task #phase35 #wave-3 #installer #living-spec
 
 ## ⏳ В работе (In Progress)
+
+- [ ] [[Specs/35_ContextAndAssess/TASK-130-research-assess-go-clarify-kill|TASK-130]]: `Assess: go / clarify / kill` в обеих копиях `TEMPLATE_RESEARCH.md` и `/kb-research` #task #phase35 #wave-3 #kb-research
 
 ## ✅ Готово (Done)
 
