@@ -1,13 +1,13 @@
 ---
 id: PLAN-031
 title: "Автоматизация двухуровневых релизных записок (kb_release.py)"
-status: accepted
+status: completed
 type: plan
 phase: 34
 track: standard
 research_basis: "[[../../04_Research/RESEARCH-028-user-centric-release-notes-and-audit-separation|RESEARCH-028]]"
 created: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-29
 tags:
   - plan
   - feature
@@ -23,7 +23,7 @@ kanban: "[[../Kanban|Канбан-доска]]"
 
 # 📋 План: PLAN-031 — Автоматизация двухуровневых релизных записок (`kb_release.py`)
 
-> **ID:** PLAN-031 | **Статус:** Согласовано | **Фаза:** 34 | **Трек:** `standard`  
+> **ID:** PLAN-031 | **Статус:** Завершено | **Фаза:** 34 | **Трек:** `standard`  
 > **Спецификация:** [[../../SPEC|SPEC.md]] | **Канбан:** [[../Kanban|Канбан-доска]] | **Дорожная карта:** [[../Roadmap|Дорожная карта]]  
 > **Нормативная база:** [[../../04_Research/RESEARCH-028-user-centric-release-notes-and-audit-separation|RESEARCH-028]], [[../../03_Decisions_ADR/ADR-0034-user-centric-release-notes-and-collapsible-audit-standard|ADR-0034]], [[../../03_Decisions_ADR/ADR-0017-release-notes-adr-exclusion-and-high-snr-standard|ADR-0017]], [[../../03_Decisions_ADR/ADR-0033-plain-language-contract|ADR-0033]]
 
@@ -49,7 +49,7 @@ kanban: "[[../Kanban|Канбан-доска]]"
 
 ### Research Basis & Unvalidated Assumptions
 * **Известно (проверено):**
-  - `RESEARCH-028` и `ADR-0034` утверждены (`status: completed` / `status: accepted`).
+  - `RESEARCH-028` и `ADR-0034` утверждены (`status: completed` / `status: completed`).
   - `docs/00_Templates/TEMPLATE_RELEASE.md` и `templates/TEMPLATE_RELEASE.md` идентичны и уже соответствуют `ADR-0034`.
   - В `tests/test_kb_release.py` и `tests/test_installer.py` есть действующие ассерты на отсутствие ADR в `dist/RELEASE_NOTES.md` и на старую таблицу артефактов.
 * **Не проверено (гипотезы):**
@@ -80,10 +80,10 @@ kanban: "[[../Kanban|Канбан-доска]]"
 Неприменимо — задача затрагивает CLI-утилиту и генератор Markdown-документов без GUI/TUI.
 
 ## 4. Декомпозиция задач (Task Breakdown)
-- [ ] `TASK-124`: Сбор погашенного техдолга (`collect_resolved_debt()`) из `TechDebt.md` и колонка «Назначение» для артефактов (`--artifact-purpose`, автоопределение, обновлённая таблица в `format_artifacts_markdown_table()` и `purpose:` в frontmatter).
-- [ ] `TASK-125`: Двухуровневые генераторы в `scripts/kb_release.py` (`generate_release_markdown()` и `generate_public_release_notes()`): открытый слой без сырых ID (`user_summary`/`user_impact` + автоочистка), спойлер `<details><summary>` (ADR только во внутреннем отчёте).
-- [ ] `TASK-126`: Обновление контрактных тестов в `tests/test_kb_release.py` и регрессионный тест валидации викиссылок внутри `<details>` в `tests/test_kb_lint.py` (подтверждение H1 из `RESEARCH-028`).
-- [ ] `TASK-127`: Синхронизация `.agents/skills/kb-release/SKILL.md`, `SPEC.md`, `README.md`, пересборка бандла `install.py` / `dist/install.py` и проверка E2E-тестов `tests/test_installer.py`.
+- [x] [[../Specs/34_TwoTierReleaseNotes/TASK-124-debt-collector-and-artifact-purpose|TASK-124]]: Сбор погашенного техдолга (`collect_resolved_debt()`) из `TechDebt.md` и колонка «Назначение» для артефактов (`--artifact-purpose`, автоопределение, обновлённая таблица в `format_artifacts_markdown_table()` и `purpose:` в frontmatter).
+- [x] [[../Specs/34_TwoTierReleaseNotes/TASK-125-two-tier-release-generators-and-details|TASK-125]]: Двухуровневые генераторы в `scripts/kb_release.py` (`generate_release_markdown()` и `generate_public_release_notes()`): открытый слой без сырых ID (`user_summary`/`user_impact` + автоочистка), спойлер `<details><summary>` (ADR только во внутреннем отчёте).
+- [x] [[../Specs/34_TwoTierReleaseNotes/TASK-126-two-tier-contract-tests-and-details-lint|TASK-126]]: Обновление контрактных тестов в `tests/test_kb_release.py` и регрессионный тест валидации викиссылок внутри `<details>` в `tests/test_kb_lint.py` (подтверждение H1 из `RESEARCH-028`).
+- [x] [[../Specs/34_TwoTierReleaseNotes/TASK-127-skill-living-spec-bundle-and-e2e|TASK-127]]: Синхронизация `.agents/skills/kb-release/SKILL.md`, `SPEC.md`, `README.md`, пересборка бандла `install.py` / `dist/install.py` и проверка E2E-тестов `tests/test_installer.py`.
 
 ## 5. Критерии приемки плана (DoD Режима 1)
 - [x] Концепция согласована с пользователем (READ-ONLY, без кода).

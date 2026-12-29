@@ -10,13 +10,12 @@ kanban-plugin: basic
 
 ## 📥 Бэклог (Backlog)
 
-- [ ] [[Plans/PLAN-031-two-tier-user-centric-release-notes|План: Фаза 34 — Автоматизация двухуровневых релизных записок (kb_release.py, P1)]] #plan #phase34 #wave-2 #release-notes #user-centric #plain-language
-
 ## ⏳ В работе (In Progress)
 
-- [ ] [[Specs/34_TwoTierReleaseNotes/TASK-127-skill-living-spec-bundle-and-e2e|TASK-127]]: Синхронизация `/kb-release`, Living Spec (`SPEC.md`, `README.md`), бандл `install.py` и E2E-тесты #task #phase34 #wave-2 #installer #living-spec
-
 ## ✅ Готово (Done)
+
+- [x] [[Plans/PLAN-031-two-tier-user-centric-release-notes|План: Фаза 34 — Автоматизация двухуровневых релизных записок (kb_release.py, P1)]] (2026-12-29) #plan #phase34 #wave-2 #release-notes #user-centric #plain-language
+- [x] [[Specs/34_TwoTierReleaseNotes/TASK-127-skill-living-spec-bundle-and-e2e|TASK-127]]: Синхронизация `/kb-release`, Living Spec (`SPEC.md`, `README.md`), бандл `install.py` и E2E-тесты (2026-12-29) #task #phase34 #wave-2 #installer #living-spec
 
 - [x] [[Specs/34_TwoTierReleaseNotes/TASK-126-two-tier-contract-tests-and-details-lint|TASK-126]]: Обновление контрактных тестов `test_kb_release.py` и тест викиссылок внутри `<details>` (`test_kb_lint.py`) (2026-12-29) #task #phase34 #wave-2 #tests
 

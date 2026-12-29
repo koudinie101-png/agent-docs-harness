@@ -1,7 +1,7 @@
 ---
 id: TASK-127
 title: "Синхронизация /kb-release, Living Spec, пересборка install.py и E2E-тесты"
-status: planned
+status: done
 type: task
 phase: 34
 track: standard
@@ -24,17 +24,22 @@ tags:
   - skills
   - e2e
 review:
-  status: pending
+  status: passed
   reviewer: self
-  verdict: PENDING
-  evidence: []
+  verdict: PASS
+  evidence:
+    - "python scripts/build_installer.py -> install.py and dist/install.py rebuilt (209184 bytes <= 210000)"
+    - "python -m py_compile install.py scripts/kb_release.py tests/test_installer.py -> Exit 0"
+    - "python -m unittest test_13 test_16 test_21 test_42 -v -> 4/4 OK"
+    - "python scripts/run_tests_sandbox.py -> 281/281 OK"
+    - "git diff --name-status matches TASK-127 scope"
   deviations: []
 kanban: "[[../../Kanban|Канбан-доска]]"
 ---
 
 # 🛠️ Спецификация: TASK-127 — Синхронизация `/kb-release`, Living Spec, пересборка `install.py` и E2E-тесты
 
-> **ID:** TASK-127 | **Статус:** К реализации | **Трек:** `standard` | **Зависит от:** [[TASK-126-two-tier-contract-tests-and-details-lint|TASK-126]]  
+> **ID:** TASK-127 | **Статус:** Выполнено | **Трек:** `standard` | **Зависит от:** [[TASK-126-two-tier-contract-tests-and-details-lint|TASK-126]]  
 > **План:** [[../../Plans/PLAN-031-two-tier-user-centric-release-notes|PLAN-031]] | **Канбан:** [[../../Kanban|Канбан-доска]]  
 > **Нормативная база:** [[../../../03_Decisions_ADR/ADR-0034-user-centric-release-notes-and-collapsible-audit-standard|ADR-0034]], [[../../../03_Decisions_ADR/ADR-0017-release-notes-adr-exclusion-and-high-snr-standard|ADR-0017]], [[../../../03_Decisions_ADR/ADR-0001-zero-dependencies-python-stdlib|ADR-0001]]
 
@@ -98,24 +103,24 @@ kanban: "[[../../Kanban|Канбан-доска]]"
 6. Запустить установленный `scripts/kb_lint.py --path docs` (Exit code 0).
 
 ## 4. План верификации (Verification Plan)
-- [ ] Сборка бандла: `python scripts/build_installer.py` (Exit code 0)
-- [ ] Компиляция: `python -m py_compile install.py scripts/kb_release.py tests/test_installer.py`
-- [ ] Целевые E2E: `python -m unittest tests.test_installer.TestAgentDocsHarness.test_13_release_components_deployed_on_fresh_install tests.test_installer.TestAgentDocsHarness.test_16_high_snr_static_corpus_benchmarks tests.test_installer.TestAgentDocsHarness.test_42_phase34_two_tier_release_notes_delivery -v`
-- [ ] Полная регрессия: `python scripts/run_tests_sandbox.py` (100% pass)
-- [ ] Линт БЗ: `python scripts/kb_lint.py --path docs` (Exit code 0)
+- [x] Сборка бандла: `python scripts/build_installer.py` (Exit code 0, `209 184` байт)
+- [x] Компиляция: `python -m py_compile install.py scripts/kb_release.py tests/test_installer.py` (Exit code 0)
+- [x] Целевые E2E: `test_13`, `test_16`, `test_21`, `test_42` (4/4 OK)
+- [x] Полная регрессия: `python scripts/run_tests_sandbox.py` (281/281 OK)
+- [x] Линт БЗ: `python scripts/kb_lint.py --path docs` (Exit code 0)
 
 ### Матрица трассировки «Сценарий → Тест»
 | Сценарий (Acceptance Scenario) | Проверяющий тест / команда | Статус |
 | :--- | :--- | :--- |
-| Свежая установка разворачивает двухуровневый `kb_release.py`, обновлённый `kb-release` и `TEMPLATE_RELEASE.md` | `test_42_phase34_two_tier_release_notes_delivery` | [ ] |
-| Установленный `kb_release.py --artifact-purpose` генерирует `RELEASE-v0.1.0.md` и `dist/RELEASE_NOTES.md` по `ADR-0034` / `ADR-0017` | `test_42_phase34_two_tier_release_notes_delivery` | [ ] |
-| `install.py --update` восстанавливает обновлённые `kb_release.py` и `SKILL.md` | `test_42_phase34_two_tier_release_notes_delivery` | [ ] |
-| Бюджеты размера бандла `install.py` и скиллов соблюдены | `test_16_high_snr_static_corpus_benchmarks` | [ ] |
-| Существующий релизный контракт установки не сломан | `test_13_release_components_deployed_on_fresh_install` | [ ] |
-| Полный набор тестов репозитория зелёный | `python scripts/run_tests_sandbox.py` | [ ] |
+| Свежая установка разворачивает двухуровневый `kb_release.py`, обновлённый `kb-release` и `TEMPLATE_RELEASE.md` | `test_42_phase34_two_tier_release_notes_delivery` | [x] |
+| Установленный `kb_release.py --artifact-purpose` генерирует `RELEASE-v0.1.0.md` и `dist/RELEASE_NOTES.md` по `ADR-0034` / `ADR-0017` | `test_42_phase34_two_tier_release_notes_delivery` | [x] |
+| `install.py --update` восстанавливает обновлённые `kb_release.py` и `SKILL.md` | `test_42_phase34_two_tier_release_notes_delivery` | [x] |
+| Бюджеты размера бандла `install.py` и скиллов соблюдены | `test_16_high_snr_static_corpus_benchmarks` | [x] |
+| Существующий релизный контракт установки не сломан | `test_13_release_components_deployed_on_fresh_install` | [x] |
+| Полный набор тестов репозитория зелёный | `python scripts/run_tests_sandbox.py` | [x] |
 
 ## 5. Критерии готовности (DoD)
-- [ ] Скилл `kb-release`, `SPEC.md`, `README.md`, `install.py` и `dist/install.py` синхронизированы.
-- [ ] Все пункты Плана верификации и матрицы трассировки пройдены.
-- [ ] Блок `review:` заполнен по итогам проверки; статус обновлён в ТЗ (`done`), `PLAN-031` (`completed`), Канбане (`Done`) и Дорожной карте (Фаза 34 помечена завершённой).
-- [ ] Запись добавлена в `Devlog.md`.
+- [x] Скилл `kb-release`, `SPEC.md`, `README.md`, `install.py` и `dist/install.py` синхронизированы.
+- [x] Все пункты Плана верификации и матрицы трассировки пройдены.
+- [x] Блок `review:` заполнен по итогам проверки; статус обновлён в ТЗ (`done`), `PLAN-031` (`completed`), Канбане (`Done`) и Дорожной карте (Фаза 34 помечена завершённой).
+- [x] Запись добавлена в `Devlog.md`.

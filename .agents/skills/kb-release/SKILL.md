@@ -28,9 +28,9 @@ Use when the user runs `/kb-release <vX.Y.Z>` to finalize a development phase an
 3. **Execute Build Hook:**
    - Trigger build hook targeting `dist/` (e.g., `scripts/build_release.py`, package manager build script).
    - If no hook exists, fallback to clean Source Release.
-4. **Generate Release Document (Dual-Export & High-SNR):**
-   - Run `python scripts/kb_release.py --version X.Y.Z --phase N`.
-   - Generates internal `docs/02_Tasks/Releases/RELEASE-vX.Y.Z.md` (scoped ADRs for current phase) and public `dist/RELEASE_NOTES.md` (High-SNR clean GFM: Highlights, Quick Install, Features, Fixes, SHA-256 table; strictly excludes ADR block).
+4. **Generate Release Document (Two-Tier High-SNR Dual-Export, ADR-0034):**
+   - Run `python scripts/kb_release.py --version X.Y.Z --phase N` (optional repeatable `--artifact-purpose NAME=PURPOSE` for the Purpose column).
+   - Generates internal `docs/02_Tasks/Releases/RELEASE-vX.Y.Z.md` and public `dist/RELEASE_NOTES.md` with plain-language open sections (optional `user_summary`/`release_note` on tasks, `user_impact` on bugs; raw IDs stripped), 4-column artifact table (`Файл | Назначение | Размер | SHA-256`), and collapsible `<details>` audit (`TASK-XXX`, `BUG-XXX`, resolved `DEBT-XXX`, SHA-256 verification). Scoped ADRs and DoD appear only in `RELEASE-vX.Y.Z.md`; `dist/RELEASE_NOTES.md` strictly excludes ADRs (`ADR-0017`).
 5. **Sync Knowledge Base:**
    - Mark phase as completed in `docs/02_Tasks/Roadmap.md`.
    - Prepend release section to `CHANGELOG.md`.

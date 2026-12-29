@@ -3233,6 +3233,122 @@ class TestAgentDocsHarness(unittest.TestCase):
             for rule in ("KB-017", "KB-018", "KB-019"):
                 self.assertIn(rule, agents_md)
 
+    def test_42_phase34_two_tier_release_notes_delivery(self):
+        """E2E: installer delivers two-tier ADR-0034 kb_release.py, skill, and --update restoration (TASK-127)."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            target = Path(tmp_dir) / "Phase34App"
+            res = subprocess.run(
+                [
+                    sys.executable,
+                    str(REPO_ROOT / "install.py"),
+                    "--target-dir", str(target),
+                    "--name", "Phase34App",
+                    "--stack", "python",
+                    "--agent", "all",
+                    "--doc-lang", "ru",
+                    "--git", "none",
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(res.returncode, 0, f"install.py failed:\n{res.stdout}\n{res.stderr}")
+
+            # 1. Seed minimal release inputs
+            specs_dir = target / "docs" / "02_Tasks" / "Specs" / "01_MVP"
+            bugs_dir = target / "docs" / "02_Tasks" / "Bugs"
+            adrs_dir = target / "docs" / "03_Decisions_ADR"
+            plans_dir = target / "docs" / "02_Tasks" / "Plans"
+            dist_dir = target / "dist"
+            for d in (specs_dir, bugs_dir, adrs_dir, plans_dir, dist_dir):
+                d.mkdir(parents=True, exist_ok=True)
+
+            (plans_dir / "PLAN-001.md").write_text(
+                "---\nid: PLAN-001\ntitle: MVP\nstatus: completed\ntype: plan\nphase: 1\ncreated: 2026-12-29\n---\n# PLAN-001\n",
+                encoding="utf-8",
+            )
+            (specs_dir / "TASK-001-init.md").write_text(
+                "---\nid: TASK-001\ntitle: Init\nuser_summary: \"Запущен каркас проекта\"\n"
+                "status: done\ntype: task\nphase: 1\nparent_plan: \"[[PLAN-001]]\"\ncreated: 2026-12-29\n---\n# TASK-001\n",
+                encoding="utf-8",
+            )
+            (bugs_dir / "BUG-001-crash.md").write_text(
+                "---\nid: BUG-001\ntitle: Startup crash\nuser_impact: \"Устранён сбой при первом запуске\"\n"
+                "status: fixed\nseverity: high\ntype: bug\nfixed_in: v0.1.0\nphase: 1\ncreated: 2026-12-29\n---\n# BUG-001\n",
+                encoding="utf-8",
+            )
+            (adrs_dir / "ADR-0001-core.md").write_text(
+                "---\nid: ADR-0001\ntitle: Core Architecture\nstatus: accepted\nphase: 1\ndate: 2026-12-29\n---\n# ADR-0001\n",
+                encoding="utf-8",
+            )
+            (target / "docs" / "02_Tasks" / "TechDebt.md").write_text(
+                "---\nid: TECHDEBT\ntitle: Tech Debt\ntype: techdebt\nstatus: active\ncreated: 2026-12-29\n---\n\n"
+                "## ✅ Погашенный технический долг (Resolved Debt)\n\n"
+                "| ID | Приоритет | Модуль / Файл | Описание техдолга | Задача погашения | Дата закрытия |\n"
+                "| :--- | :--- | :--- | :--- | :--- | :--- |\n"
+                "| DEBT-001 | P3 | `app.py` | Clean init | [[Specs/01_MVP/TASK-001-init\\|TASK-001]] | 2026-12-29 |\n",
+                encoding="utf-8",
+            )
+            (dist_dir / "app.bin").write_bytes(b"PAYLOAD_PHASE_34")
+
+            # 2. Run deployed kb_release.py with --artifact-purpose
+            rel_res = subprocess.run(
+                [
+                    sys.executable,
+                    str(target / "scripts" / "kb_release.py"),
+                    "--version", "v0.1.0",
+                    "--phase", "1",
+                    "--artifact-purpose", "app.bin=Основной пакет",
+                ],
+                cwd=str(target),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(rel_res.returncode, 0, f"kb_release.py failed:\n{rel_res.stdout}\n{rel_res.stderr}")
+
+            internal_txt = (target / "docs" / "02_Tasks" / "Releases" / "RELEASE-v0.1.0.md").read_text(encoding="utf-8")
+            public_txt = (dist_dir / "RELEASE_NOTES.md").read_text(encoding="utf-8")
+
+            for text in (internal_txt, public_txt):
+                self.assertIn("Назначение", text)
+                self.assertIn("Основной пакет", text)
+                open_part, audit_part = text.split("<details>", 1)
+                self.assertIn("Запущен каркас проекта", open_part)
+                self.assertIn("Устранён сбой при первом запуске", open_part)
+                self.assertNotIn("TASK-001", open_part)
+                self.assertNotIn("BUG-001", open_part)
+                self.assertIn("DEBT-001", audit_part)
+
+            self.assertIn("ADR-0001", internal_txt.split("<details>", 1)[1])
+            self.assertNotIn("ADR-0001", public_txt)
+            self.assertNotIn("Архитектурные решения", public_txt)
+
+            # 3. Verify --update restores updated kb_release.py and kb-release skill
+            rel_script = target / "scripts" / "kb_release.py"
+            rel_skill = target / ".agents" / "skills" / "kb-release" / "SKILL.md"
+            rel_script.write_text("# Legacy kb_release", encoding="utf-8")
+            rel_skill.write_text("Legacy kb-release", encoding="utf-8")
+
+            upd_res = subprocess.run(
+                [sys.executable, str(REPO_ROOT / "install.py"), "--update", "--target-dir", str(target)],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(upd_res.returncode, 0, f"install.py --update failed:\n{upd_res.stdout}\n{upd_res.stderr}")
+            self.assertIn("collect_resolved_debt", rel_script.read_text(encoding="utf-8"))
+            self.assertIn("ADR-0034", rel_skill.read_text(encoding="utf-8"))
+
+            # 4. Deployed kb_lint passes on generated release notes
+            lint_res = subprocess.run(
+                [sys.executable, str(target / "scripts" / "kb_lint.py"), "--path", str(target / "docs")],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(lint_res.returncode, 0, f"kb_lint failed:\n{lint_res.stdout}\n{lint_res.stderr}")
+
 
 if __name__ == "__main__":
     unittest.main()

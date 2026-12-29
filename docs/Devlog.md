@@ -16,6 +16,21 @@ tags:
 > **Теги:** #devlog #journal #agent-docs-harness  
 > **Родительская заметка:** [[00_Index|00_Index]]  
 
+### [2026-12-29] — TASK-127: Синхронизация /kb-release, Living Spec, пересборка install.py и E2E-тесты (Завершение Фазы 34)
+- **Что сделано:**
+  - Обновлён скилл `.agents/skills/kb-release/SKILL.md` (двухуровневый High-SNR Dual-Export по `ADR-0034`, флаг `--artifact-purpose`, необязательные `user_summary`/`user_impact`, спойлер `<details>` и сохранение исключения ADR в `dist/RELEASE_NOTES.md`).
+  - Синхронизированы `SPEC.md` и `README.md` с фактическим контрактом `scripts/kb_release.py`; добавлено описание Фазы 34 в `SPEC.md`.
+  - Пересобраны монолиты `install.py` и `dist/install.py` (`209 184` байт `<= 210 000`).
+  - Добавлен E2E-тест `TestAgentDocsHarness.test_42_phase34_two_tier_release_notes_delivery` в `tests/test_installer.py` (свежая установка, генерация двухуровневых заметок с `--artifact-purpose`, восстановление через `--update` и `kb_lint`).
+  - Закрыт план `PLAN-031` и отмечена завершённой **Фаза 34** в `Roadmap.md`.
+- **Проверка:**
+  - `python scripts/build_installer.py`: Exit code 0 (`209 184` байт).
+  - `python -m py_compile install.py scripts/kb_release.py tests/test_installer.py`: Exit code 0.
+  - Целевые E2E (`test_13`, `test_16`, `test_21`, `test_42`): **4/4 OK**.
+  - `python scripts/run_tests_sandbox.py`: **281/281 OK**.
+- **Рекомендуемый следующий шаг (Ожидает команды пользователя):**
+  - Все задачи Фазы 34 завершены. Можно выпустить релиз командой `/kb-release` или выбрать следующую инициативу через `/kb-plan`.
+
 ### [2026-12-29] — TASK-126: Контрактные тесты двухуровневых заметок и регрессия `<details>` в `kb_lint`
 - **Что сделано:**
   - В `tests/test_kb_release.py` добавлены 4 контрактных теста: `test_format_user_facing_text_priorities_and_cleanup`, `test_generate_release_markdown_two_tier_contract`, `test_generate_public_release_notes_two_tier_user_fields_and_debt`, `test_extract_release_meta_from_two_tier_doc`.
