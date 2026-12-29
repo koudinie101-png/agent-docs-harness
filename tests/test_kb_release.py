@@ -888,6 +888,218 @@ status: done
         self.assertNotIn("ADR-0021", ci_notes)
         self.assertIn("Кумулятивный", ci_notes)
 
+    def test_format_user_facing_text_priorities_and_cleanup(self):
+        # user_summary takes priority over release_note and title
+        self.assertEqual(
+            kb_release.format_user_facing_text(
+                {
+                    "id": "TASK-120",
+                    "user_summary": "Ускорена сборка.",
+                    "release_note": "Fallback note",
+                    "title": "Internal title",
+                },
+                "task",
+            ),
+            "Ускорена сборка",
+        )
+        # release_note is used when user_summary is missing
+        self.assertEqual(
+            kb_release.format_user_facing_text(
+                {"id": "TASK-121", "release_note": "Улучшена читаемость отчёта", "title": "Raw"},
+                "task",
+            ),
+            "Улучшена читаемость отчёта",
+        )
+        # user_impact takes priority over title for bugs
+        self.assertEqual(
+            kb_release.format_user_facing_text(
+                {"id": "BUG-013", "user_impact": "Исправлены ссылки в отчётах", "title": "SARIF uri bug"},
+                "bug",
+            ),
+            "Исправлены ссылки в отчётах",
+        )
+        # Fallback strips raw ID prefixes, Fast-Track marker, and wikilinks
+        self.assertEqual(
+            kb_release.format_user_facing_text(
+                {"id": "TASK-120", "title": "TASK-120: Fast-Track: [[Specs/x|Улучшен поиск]]."},
+                "task",
+            ),
+            "Улучшен поиск",
+        )
+        self.assertEqual(
+            kb_release.format_user_facing_text(
+                {"id": "BUG-013", "title": "BUG-013 — [[Bugs/y|Ошибка пути]]"},
+                "bug",
+            ),
+            "Ошибка пути",
+        )
+
+    def test_generate_release_markdown_two_tier_contract(self):
+        env_info = {
+            "has_git": True,
+            "mode": "github",
+            "branch": "main",
+            "remote_url": "https://github.com/myorg/myproject.git",
+        }
+        artifacts = [{
+            "name": "install.py",
+            "purpose": "Автономный установщик",
+            "path": "dist/install.py",
+            "size": "200.0 KB",
+            "sha256": "a" * 64,
+        }]
+        phase_data = {
+            "tasks": [{
+                "id": "TASK-124",
+                "title": "Internal debt collector",
+                "user_summary": "Добавлена колонка назначения файлов",
+                "link": "../Specs/34_TwoTierReleaseNotes/TASK-124",
+                "type": "task",
+            }],
+            "bugs": [{
+                "id": "BUG-013",
+                "title": "SARIF artifactLocation relative to docs",
+                "user_impact": "Ссылки в отчётах безопасности ведут к верным файлам",
+                "link": "../Bugs/BUG-013",
+            }],
+            "adrs": [{
+                "id": "ADR-0034",
+                "title": "Two-tier release notes",
+                "link": "../../03_Decisions_ADR/ADR-0034",
+            }],
+            "debt": [{
+                "id": "DEBT-004",
+                "description": "Закрыт вопрос по SARIF",
+                "resolved_by": "[[Specs/34/TASK-124|TASK-124]]",
+            }],
+        }
+
+        doc = kb_release.generate_release_markdown(
+            version="0.34.0",
+            phase_num=34,
+            env_info=env_info,
+            artifacts=artifacts,
+            phase_data=phase_data,
+            summary="Понятные двухуровневые заметки о релизах.",
+            release_date="2026-12-29",
+        )
+        public_part, audit_part = doc.split("<details>", 1)
+
+        # Open section must stay free of raw technical IDs
+        for raw_id in ("TASK-124", "BUG-013", "ADR-0034", "DEBT-004"):
+            self.assertNotIn(raw_id, public_part)
+        self.assertIn("Добавлена колонка назначения файлов", public_part)
+        self.assertIn("Ссылки в отчётах безопасности ведут к верным файлам", public_part)
+
+        # Collapsible audit section must contain all 4 subsections
+        for heading in (
+            "#### 📋 Спецификации и задачи",
+            "#### 🐛 Исправленные дефекты",
+            "#### 🏛️ Архитектурные решения (ADR)",
+            "#### 💳 Погашенный технический долг",
+        ):
+            self.assertIn(heading, audit_part)
+        self.assertIn("[[../TechDebt|DEBT-004]]: Закрыт вопрос по SARIF (TASK-124).", audit_part)
+        self.assertNotIn("[[Specs/34/TASK-124|TASK-124]]", audit_part)
+
+    def test_generate_public_release_notes_two_tier_user_fields_and_debt(self):
+        env_info = {
+            "has_git": True,
+            "mode": "github",
+            "branch": "main",
+            "remote_url": "https://github.com/myorg/myproject.git",
+        }
+        artifacts = [{
+            "name": "app.zip",
+            "purpose": "Архив релиза",
+            "path": "dist/app.zip",
+            "size": "1.0 MB",
+            "sha256": "b" * 64,
+        }]
+        base_phase_data = {
+            "tasks": [{
+                "id": "TASK-125",
+                "title": "Internal generator refactor",
+                "user_summary": "Обновлён вид описаний релизов",
+                "link": "../Specs/34_TwoTierReleaseNotes/TASK-125",
+                "type": "task",
+            }],
+            "bugs": [{
+                "id": "BUG-099",
+                "title": "Internal crash in foo()",
+                "user_impact": "Устранён сбой при старте",
+                "link": "../Bugs/BUG-099",
+            }],
+            "adrs": [{
+                "id": "ADR-0034",
+                "title": "Two-tier release notes",
+                "link": "../../03_Decisions_ADR/ADR-0034",
+            }],
+            "debt": [{
+                "id": "DEBT-008",
+                "description": "Синхронизирован шаблон онбординга",
+                "resolved_by": "[[Specs/34/TASK-125|TASK-125]]",
+            }],
+        }
+
+        notes_with_debt = kb_release.generate_public_release_notes(
+            version="0.34.0",
+            phase_num=34,
+            env_info=env_info,
+            artifacts=artifacts,
+            phase_data=base_phase_data,
+            summary="Итоги релиза простыми словами.",
+        )
+        public_part, audit_part = notes_with_debt.split("<details>", 1)
+        self.assertIn("Обновлён вид описаний релизов", public_part)
+        self.assertIn("Устранён сбой при старте", public_part)
+        self.assertIn("#### 💳 Погашенный технический долг", audit_part)
+        self.assertIn("**DEBT-008**: Синхронизирован шаблон онбординга (TASK-125).", audit_part)
+        self.assertNotIn("Архитектурные решения", notes_with_debt)
+        self.assertNotIn("ADR-0034", notes_with_debt)
+
+        # When debt is empty, debt subsection must be omitted in public notes
+        no_debt_data = dict(base_phase_data, debt=[])
+        notes_without_debt = kb_release.generate_public_release_notes(
+            version="0.34.0",
+            phase_num=34,
+            env_info=env_info,
+            artifacts=artifacts,
+            phase_data=no_debt_data,
+            summary="Итоги релиза простыми словами.",
+        )
+        self.assertNotIn("Погашенный технический долг", notes_without_debt)
+        self.assertNotIn("ADR-0034", notes_without_debt)
+
+    def test_extract_release_meta_from_two_tier_doc(self):
+        env_info = {
+            "has_git": True,
+            "mode": "github",
+            "branch": "main",
+            "remote_url": "https://github.com/myorg/myproject.git",
+        }
+        phase_data = {
+            "tasks": [{"id": "TASK-126", "title": "Tests", "link": "../Specs/TASK-126"}],
+            "bugs": [],
+            "adrs": [],
+            "debt": [],
+        }
+        doc = kb_release.generate_release_markdown(
+            version="0.34.0",
+            phase_num=34,
+            env_info=env_info,
+            artifacts=[],
+            phase_data=phase_data,
+            summary="Резюме для проверки извлечения в CI-режиме.",
+            release_date="2026-12-29",
+        )
+        doc_path = self.test_root / "RELEASE-v0.34.0.md"
+        doc_path.write_text(doc, encoding="utf-8")
+
+        meta = kb_release.extract_release_meta_from_doc(doc_path)
+        self.assertEqual(meta["phase"], 34)
+        self.assertEqual(meta["summary"], "Резюме для проверки извлечения в CI-режиме.")
+
 
 class TestBugReleaseTargeting(unittest.TestCase):
     def setUp(self):

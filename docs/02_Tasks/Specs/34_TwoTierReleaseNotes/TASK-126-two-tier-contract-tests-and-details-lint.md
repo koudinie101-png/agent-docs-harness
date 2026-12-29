@@ -1,7 +1,7 @@
 ---
 id: TASK-126
 title: "Контрактные тесты двухуровневых заметок и регрессия викиссылок внутри <details>"
-status: planned
+status: done
 type: task
 phase: 34
 track: standard
@@ -22,17 +22,21 @@ tags:
   - release-notes
   - kb-lint
 review:
-  status: pending
+  status: passed
   reviewer: self
-  verdict: PENDING
-  evidence: []
+  verdict: PASS
+  evidence:
+    - "python -m py_compile tests/test_kb_release.py tests/test_kb_lint.py -> Exit 0"
+    - "python -m unittest tests.test_kb_lint.TestDetailsWikilinks tests.test_kb_release -v -> 36/36 OK"
+    - "python scripts/run_tests_sandbox.py -> 280/280 OK"
+    - "git diff --name-status matches TASK-126 scope: tests/test_kb_lint.py, tests/test_kb_release.py"
   deviations: []
 kanban: "[[../../Kanban|Канбан-доска]]"
 ---
 
 # 🛠️ Спецификация: TASK-126 — Контрактные тесты двухуровневых заметок и регрессия викиссылок внутри `<details>`
 
-> **ID:** TASK-126 | **Статус:** К реализации | **Трек:** `standard` | **Зависит от:** [[TASK-125-two-tier-release-generators-and-details|TASK-125]]  
+> **ID:** TASK-126 | **Статус:** Выполнено | **Трек:** `standard` | **Зависит от:** [[TASK-125-two-tier-release-generators-and-details|TASK-125]]  
 > **План:** [[../../Plans/PLAN-031-two-tier-user-centric-release-notes|PLAN-031]] | **Канбан:** [[../../Kanban|Канбан-доска]]  
 > **Нормативная база:** [[../../../04_Research/RESEARCH-028-user-centric-release-notes-and-audit-separation|RESEARCH-028 (§1.3 H1)]], [[../../../03_Decisions_ADR/ADR-0034-user-centric-release-notes-and-collapsible-audit-standard|ADR-0034]], [[../../../03_Decisions_ADR/ADR-0017-release-notes-adr-exclusion-and-high-snr-standard|ADR-0017]]
 
@@ -82,23 +86,23 @@ kanban: "[[../../Kanban|Канбан-доска]]"
 - Запускает `kb_lint.run_linter(self.docs_dir, output_format="json")` с `redirect_stdout(io.StringIO())`, парсит JSON и проверяет `exit_code` и правило `KB-001`.
 
 ## 4. План верификации (Verification Plan)
-- [ ] Сборка / синтаксис: `python -m py_compile tests/test_kb_release.py tests/test_kb_lint.py`
-- [ ] Целевые тесты: `python -m unittest tests/test_kb_release.py tests/test_kb_lint.py -v` (через `scripts/run_tests_sandbox.py` при ограничениях Windows-песочницы)
-- [ ] Регрессия: `python scripts/run_tests_sandbox.py` (100% pass)
-- [ ] Линт БЗ: `python scripts/kb_lint.py --path docs` (Exit code 0)
+- [x] Сборка / синтаксис: `python -m py_compile tests/test_kb_release.py tests/test_kb_lint.py` (Exit code 0)
+- [x] Целевые тесты: `python -m unittest tests.test_kb_lint.TestDetailsWikilinks tests.test_kb_release -v` (36/36 OK)
+- [x] Регрессия: `python scripts/run_tests_sandbox.py` (280/280 OK)
+- [x] Линт БЗ: `python scripts/kb_lint.py --path docs` (Exit code 0)
 
 ### Матрица трассировки «Сценарий → Тест»
 | Сценарий (Acceptance Scenario) | Проверяющий тест / команда | Статус |
 | :--- | :--- | :--- |
-| Приоритет `user_summary`/`release_note`/`user_impact` и очистка сырых префиксов/викиссылок | `TestKbRelease.test_format_user_facing_text_priorities_and_cleanup` | [ ] |
-| Внутренний `RELEASE-vX.Y.Z.md` изолирует сырые ID в `<details>` без вложенных викиссылок в `DEBT-XXX` | `TestKbRelease.test_generate_release_markdown_two_tier_contract` | [ ] |
-| Публичный `dist/RELEASE_NOTES.md` выводит понятные поля, опциональный `debt` в `<details>` и строго исключает `ADR` | `TestKbRelease.test_generate_public_release_notes_two_tier_user_fields_and_debt` | [ ] |
-| `extract_release_meta_from_doc()` извлекает `phase` и `summary` из нового двухуровневого документа | `TestKbRelease.test_extract_release_meta_from_two_tier_doc` | [ ] |
-| Валидные викиссылки внутри `<details>` проходят `kb_lint` без ошибок (H1) | `TestDetailsWikilinks.test_valid_wikilinks_inside_details_pass` | [ ] |
-| Битая викиссылка внутри `<details>` ловится `kb_lint` как ошибка `KB-001` (H1) | `TestDetailsWikilinks.test_broken_wikilink_inside_details_is_error` | [ ] |
+| Приоритет `user_summary`/`release_note`/`user_impact` и очистка сырых префиксов/викиссылок | `TestKbRelease.test_format_user_facing_text_priorities_and_cleanup` | [x] |
+| Внутренний `RELEASE-vX.Y.Z.md` изолирует сырые ID в `<details>` без вложенных викиссылок в `DEBT-XXX` | `TestKbRelease.test_generate_release_markdown_two_tier_contract` | [x] |
+| Публичный `dist/RELEASE_NOTES.md` выводит понятные поля, опциональный `debt` в `<details>` и строго исключает `ADR` | `TestKbRelease.test_generate_public_release_notes_two_tier_user_fields_and_debt` | [x] |
+| `extract_release_meta_from_doc()` извлекает `phase` и `summary` из нового двухуровневого документа | `TestKbRelease.test_extract_release_meta_from_two_tier_doc` | [x] |
+| Валидные викиссылки внутри `<details>` проходят `kb_lint` без ошибок (H1) | `TestDetailsWikilinks.test_valid_wikilinks_inside_details_pass` | [x] |
+| Битая викиссылка внутри `<details>` ловится `kb_lint` как ошибка `KB-001` (H1) | `TestDetailsWikilinks.test_broken_wikilink_inside_details_is_error` | [x] |
 
 ## 5. Критерии готовности (DoD)
-- [ ] Тесты добавлены строго по ТЗ без изменения продакшн-кода (если не выявится реальный дефект — при дефекте оформить или явно зафиксировать).
-- [ ] Все пункты Плана верификации и матрицы трассировки пройдены.
-- [ ] Блок `review:` заполнен по итогам проверки, статус обновлён в ТЗ (`done`), Канбане (`Done`) и Дорожной карте (`[x]`).
-- [ ] Запись добавлена в `Devlog.md`.
+- [x] Тесты добавлены строго по ТЗ без изменения продакшн-кода (если не выявится реальный дефект — при дефекте оформить или явно зафиксировать).
+- [x] Все пункты Плана верификации и матрицы трассировки пройдены.
+- [x] Блок `review:` заполнен по итогам проверки, статус обновлён в ТЗ (`done`), Канбане (`Done`) и Дорожной карте (`[x]`).
+- [x] Запись добавлена в `Devlog.md`.

@@ -15,9 +15,9 @@ kanban-plugin: basic
 
 ## ⏳ В работе (In Progress)
 
-- [ ] [[Specs/34_TwoTierReleaseNotes/TASK-126-two-tier-contract-tests-and-details-lint|TASK-126]]: Обновление контрактных тестов `test_kb_release.py` и тест викиссылок внутри `<details>` (`test_kb_lint.py`) #task #phase34 #wave-2 #tests
-
 ## ✅ Готово (Done)
+
+- [x] [[Specs/34_TwoTierReleaseNotes/TASK-126-two-tier-contract-tests-and-details-lint|TASK-126]]: Обновление контрактных тестов `test_kb_release.py` и тест викиссылок внутри `<details>` (`test_kb_lint.py`) (2026-12-29) #task #phase34 #wave-2 #tests
 
 - [x] [[Specs/34_TwoTierReleaseNotes/TASK-125-two-tier-release-generators-and-details|TASK-125]]: Двухуровневые генераторы `kb_release.py` со спойлером `<details>` и очисткой открытой части (2026-12-19) #task #phase34 #wave-2 #release-notes #user-centric
 

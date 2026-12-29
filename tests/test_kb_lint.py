@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from contextlib import redirect_stdout
 from unittest.mock import patch
 
 # Add scripts directory to sys.path
@@ -2011,6 +2012,70 @@ class TestDeltaSpecs(unittest.TestCase):
         findings = kb_lint.check_symbolic_scope(self.docs_dir)
         self.assertEqual(len(findings), 2)
         self.assertTrue(all(f.rule_id == "KB-014" for f in findings))
+
+
+class TestDetailsWikilinks(unittest.TestCase):
+    """RESEARCH-028 H1: wikilinks inside HTML5 <details> must still be validated by kb_lint."""
+
+    def setUp(self):
+        self.tmp_dir = Path(tempfile.mkdtemp())
+        self.docs_dir = self.tmp_dir / "docs"
+        self.releases_dir = self.docs_dir / "02_Tasks" / "Releases"
+        self.specs_dir = self.docs_dir / "02_Tasks" / "Specs" / "01_Init"
+        self.releases_dir.mkdir(parents=True, exist_ok=True)
+        self.specs_dir.mkdir(parents=True, exist_ok=True)
+        (self.specs_dir / "TASK-001.md").write_text(
+            "---\nid: TASK-001\ntitle: Init\nstatus: done\ntype: task\nphase: 1\nparent_plan: \"[[PLAN-001]]\"\ncreated: 2026-12-29\n---\n# TASK-001\n",
+            encoding="utf-8",
+        )
+        plans_dir = self.docs_dir / "02_Tasks" / "Plans"
+        plans_dir.mkdir(parents=True, exist_ok=True)
+        (plans_dir / "PLAN-001.md").write_text(
+            "---\nid: PLAN-001\ntitle: Plan\nstatus: completed\ntype: plan\nphase: 1\ncreated: 2026-12-29\n---\n# PLAN-001\n",
+            encoding="utf-8",
+        )
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp_dir, ignore_errors=True)
+
+    def test_valid_wikilinks_inside_details_pass(self):
+        release_md = (
+            "---\nid: RELEASE-v1.0.0\ntitle: Release 1.0.0\nstatus: completed\ntype: release\n---\n\n"
+            "# Release v1.0.0\n\n"
+            "<details>\n"
+            "<summary>Audit</summary>\n\n"
+            "- [[../Specs/01_Init/TASK-001|TASK-001]]: Init.\n\n"
+            "</details>\n"
+        )
+        (self.releases_dir / "RELEASE-v1.0.0.md").write_text(release_md, encoding="utf-8")
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = kb_lint.run_linter(self.docs_dir, output_format="json")
+        self.assertEqual(code, 0)
+        payload = json.loads(buf.getvalue())
+        kb001 = [f for f in payload.get("errors", []) if f.get("rule_id") == "KB-001"]
+        self.assertEqual(kb001, [])
+
+    def test_broken_wikilink_inside_details_is_error(self):
+        release_md = (
+            "---\nid: RELEASE-v1.0.0\ntitle: Release 1.0.0\nstatus: completed\ntype: release\n---\n\n"
+            "# Release v1.0.0\n\n"
+            "<details>\n"
+            "<summary>Audit</summary>\n\n"
+            "- [[../Specs/01_Init/MISSING-999|MISSING-999]]: Broken link.\n\n"
+            "</details>\n"
+        )
+        (self.releases_dir / "RELEASE-v1.0.0.md").write_text(release_md, encoding="utf-8")
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = kb_lint.run_linter(self.docs_dir, output_format="json")
+        self.assertEqual(code, 1)
+        payload = json.loads(buf.getvalue())
+        kb001 = [f for f in payload.get("errors", []) if f.get("rule_id") == "KB-001"]
+        self.assertEqual(len(kb001), 1)
+        self.assertIn("MISSING-999", kb001[0].get("message", ""))
 
 
 if __name__ == "__main__":

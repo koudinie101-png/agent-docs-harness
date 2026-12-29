@@ -16,6 +16,18 @@ tags:
 > **Теги:** #devlog #journal #agent-docs-harness  
 > **Родительская заметка:** [[00_Index|00_Index]]  
 
+### [2026-12-29] — TASK-126: Контрактные тесты двухуровневых заметок и регрессия `<details>` в `kb_lint`
+- **Что сделано:**
+  - В `tests/test_kb_release.py` добавлены 4 контрактных теста: `test_format_user_facing_text_priorities_and_cleanup`, `test_generate_release_markdown_two_tier_contract`, `test_generate_public_release_notes_two_tier_user_fields_and_debt`, `test_extract_release_meta_from_two_tier_doc`.
+  - В `tests/test_kb_lint.py` добавлен класс `TestDetailsWikilinks` (подтверждена гипотеза **H1** из `RESEARCH-028`: валидные ссылки внутри `<details>` проходят, битая ловится как `KB-001` с exit code 1).
+  - Выполнено ревью (`self`, `verdict: PASS`), продакшн-код не изменялся.
+- **Проверка:**
+  - `python -m py_compile tests/test_kb_release.py tests/test_kb_lint.py`: Exit code 0.
+  - `python -m unittest tests.test_kb_lint.TestDetailsWikilinks tests.test_kb_release -v`: **36/36 OK**.
+  - `python scripts/run_tests_sandbox.py`: **280/280 OK**.
+- **Рекомендуемый следующий шаг (Ожидает команды пользователя):**
+  - Можно переходить к финальной задаче Фазы 34: `/kb-task TASK-127`.
+
 ### [2026-12-19] — TASK-125: Двухуровневые генераторы релизных записок (ADR-0034)
 - **Что сделано:**
   - В `scripts/kb_release.py` добавлены `format_user_facing_text()` (поддержка необязательных полей `user_summary` / `release_note` у задач и `user_impact` у багов + автоочистка сырых префиксов `TASK-XXX`/`BUG-XXX`/`Fast-Track` и викиссылок) и `_format_debt_resolved_label()`.
