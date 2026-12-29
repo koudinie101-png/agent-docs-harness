@@ -11,9 +11,10 @@ kanban-plugin: basic
 ## 📥 Бэклог (Backlog)
 
 - [ ] [[Plans/PLAN-031-two-tier-user-centric-release-notes|План: Фаза 34 — Автоматизация двухуровневых релизных записок (kb_release.py, P1)]] #plan #phase34 #wave-2 #release-notes #user-centric #plain-language
-- [ ] `TASK-127`: Синхронизация `/kb-release`, Living Spec (`SPEC.md`, `README.md`), бандл `install.py` и E2E-тесты #task #phase34 #wave-2 #installer #living-spec
 
 ## ⏳ В работе (In Progress)
+
+- [ ] [[Specs/34_TwoTierReleaseNotes/TASK-127-skill-living-spec-bundle-and-e2e|TASK-127]]: Синхронизация `/kb-release`, Living Spec (`SPEC.md`, `README.md`), бандл `install.py` и E2E-тесты #task #phase34 #wave-2 #installer #living-spec
 
 ## ✅ Готово (Done)
 
