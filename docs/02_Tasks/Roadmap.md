@@ -438,7 +438,8 @@ tags:
 ## Фаза 34: Автоматизация двухуровневых релизных записок (`kb_release.py`, P1) — ✅ Завершена
 **Цель:** Перевести генераторы `scripts/kb_release.py` на двухуровневый стандарт `ADR-0034`: понятный пользователю открытый слой (без сырых ID), колонка «Назначение» в таблице артефактов, сворачиваемый технический журнал `<details>` с трассируемостью и погашенным техдолгом (`DEBT-XXX`), при сохранении исключения ADR из публичных заметок (`ADR-0017`).  
 **Первоисточник плана:** [[Plans/PLAN-031-two-tier-user-centric-release-notes|PLAN-031]]  
-**Нормативная база:** [[../04_Research/RESEARCH-028-user-centric-release-notes-and-audit-separation|RESEARCH-028]], [[../03_Decisions_ADR/ADR-0034-user-centric-release-notes-and-collapsible-audit-standard|ADR-0034]], [[../03_Decisions_ADR/ADR-0017-release-notes-adr-exclusion-and-high-snr-standard|ADR-0017]], [[../03_Decisions_ADR/ADR-0033-plain-language-contract|ADR-0033]]
+**Нормативная база:** [[../04_Research/RESEARCH-028-user-centric-release-notes-and-audit-separation|RESEARCH-028]], [[../03_Decisions_ADR/ADR-0034-user-centric-release-notes-and-collapsible-audit-standard|ADR-0034]], [[../03_Decisions_ADR/ADR-0017-release-notes-adr-exclusion-and-high-snr-standard|ADR-0017]], [[../03_Decisions_ADR/ADR-0033-plain-language-contract|ADR-0033]]  
+**Официальный релиз:** [[Releases/RELEASE-v0.32.0|v0.32.0]]
 
 - [x] [[Specs/34_TwoTierReleaseNotes/TASK-124-debt-collector-and-artifact-purpose|TASK-124]]: Сбор погашенного техдолга (`DEBT-XXX`) из `TechDebt.md` и колонка «Назначение» в таблице артефактов (`scripts/kb_release.py`) (2026-12-19).
 - [x] [[Specs/34_TwoTierReleaseNotes/TASK-125-two-tier-release-generators-and-details|TASK-125]]: Двухуровневые генераторы `generate_release_markdown()` и `generate_public_release_notes()` со спойлером `<details>` и автоочисткой открытой части (`scripts/kb_release.py`) (2026-12-19).

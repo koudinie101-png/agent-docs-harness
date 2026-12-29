@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.32.0] - 2026-12-29
+
+### Added
+- **Two-Tier User-Centric Release Notes (`scripts/kb_release.py`, ADR-0034)** (Phase 34, Wave 2, P1; TASK-124–TASK-127):
+  - Added resolved tech debt collector (`collect_resolved_debt()`) parsing `Resolved Debt` in `docs/02_Tasks/TechDebt.md` with escaped-pipe (`\|`) handling and word-boundary task matching.
+  - Added artifact Purpose inference (`infer_artifact_purpose()`), repeatable CLI flag `--artifact-purpose NAME=PURPOSE`, `purpose:` in YAML frontmatter, and 4-column artifact table (`Файл | Назначение | Размер | Контрольная сумма (SHA-256)`).
+  - Switched `generate_release_markdown()` and `generate_public_release_notes()` to two-tier layout: plain-language open sections (supporting optional `user_summary`/`release_note` and `user_impact` frontmatter fields with raw-ID/wikilink stripping via `format_user_facing_text()`) and collapsible `<details>` technical audit (`TASK-XXX`, `BUG-XXX`, resolved `DEBT-XXX`, checksum commands). Public `dist/RELEASE_NOTES.md` strictly excludes ADRs (`ADR-0017`), while internal `RELEASE-vX.Y.Z.md` includes phase-scoped ADRs and DoD.
+  - Added fallback summary extraction in `extract_release_meta_from_doc()` for the new two-tier header format (`BUG-001` compatibility).
+  - Added contract tests in `tests/test_kb_release.py` and `TestDetailsWikilinks` in `tests/test_kb_lint.py` verifying `RESEARCH-028` hypothesis H1 (wikilinks inside `<details>` are still validated as `KB-001`).
+
+### Changed
+- Updated `.agents/skills/kb-release/SKILL.md`, `SPEC.md`, and `README.md` to match the two-tier release contract.
+- Rebuilt monolithic installer `install.py` & `dist/install.py` (`204.3 KB` / `209 184 B`, SHA-256 `554b09c096ef38df49080e20bd3d0928ce2d3b10535ef636e4ec9adfea941abb`, budget `<= 210 KB`) and added E2E test `test_42_phase34_two_tier_release_notes_delivery` (**281 tests passing**).
+
 ## [0.31.0] - 2026-12-19
 
 ### Added
