@@ -303,5 +303,131 @@ class TestKbStatePerformance(unittest.TestCase):
         self.assertLess(avg_ms, 100.0, f"Average scan latency ({avg_ms:.2f} ms) exceeded 100 ms")
 
 
+class TestKbStateContext(unittest.TestCase):
+    def setUp(self):
+        self.tmp_dir = Path(tempfile.mkdtemp())
+        self.docs_dir = self.tmp_dir / "docs"
+        self.specs_dir = self.docs_dir / "02_Tasks" / "Specs" / "35_Phase"
+        self.bugs_dir = self.docs_dir / "02_Tasks" / "Bugs"
+        self.adrs_dir = self.docs_dir / "03_Decisions_ADR"
+        self.mem_dir = self.docs_dir / "06_Memory"
+        for d in (self.specs_dir, self.bugs_dir, self.adrs_dir, self.mem_dir):
+            d.mkdir(parents=True, exist_ok=True)
+
+        (self.adrs_dir / "ADR-0038-context.md").write_text(
+            "---\nid: ADR-0038\ntitle: Context Standard\nstatus: accepted\ntags:\n  - adr\n  - unique-ctx\n---\n# ADR-0038\n",
+            encoding="utf-8",
+        )
+        (self.specs_dir / "TASK-010-old.md").write_text(
+            "---\nid: TASK-010\ntitle: Old Release Task\nstatus: done\ntype: task\nphase: 34\n"
+            "tags:\n  - task/spec\n  - phase35\n  - wave-3\n  - release-notes\n---\n"
+            "## 2. Files\n* `[MODIFIED]` `scripts/kb_release.py`:\n  - `special_helper()` — old\n",
+            encoding="utf-8",
+        )
+        (self.specs_dir / "TASK-011-noise.md").write_text(
+            "---\nid: TASK-011\ntitle: Unrelated Noise\nstatus: done\ntype: task\nphase: 35\n"
+            "tags:\n  - task/spec\n  - phase35\n  - wave-3\n---\n"
+            "## 2. Files\n* `[MODIFIED]` `scripts/other.py` — nothing\n",
+            encoding="utf-8",
+        )
+        (self.specs_dir / "TASK-020-target.md").write_text(
+            "---\nid: TASK-020\ntitle: Target Task\nstatus: planned\ntype: task\nphase: 35\n"
+            "tags:\n  - task/spec\n  - phase35\n  - wave-3\n  - release-notes\n---\n"
+            "See [[../../../03_Decisions_ADR/ADR-0038-context|ADR-0038]].\n\n"
+            "## 2. Files\n* `[MODIFIED]` `scripts/kb_release.py`:\n  - `special_helper()` — tweak\n",
+            encoding="utf-8",
+        )
+        (self.docs_dir / "02_Tasks" / "TechDebt.md").write_text(
+            "---\nid: TECHDEBT\ntitle: Debt\ntype: techdebt\nstatus: active\ncreated: 2026-12-29\n---\n\n"
+            "| ID | Приоритет | Модуль / Файл | Описание техдолга | Задача-источник | Дата | Статус |\n"
+            "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n"
+            "| DEBT-007 | P3 | `scripts/kb_release.py` | Clean special_helper | [[Specs/35/TASK-010\\|TASK-010]] | 2026-12-29 | open |\n",
+            encoding="utf-8",
+        )
+        (self.mem_dir / "patterns.md").write_text(
+            "# Patterns\n\n"
+            "- [TRG-09] Special Helper Guard | Avoid bug in special_helper() on Windows | Use Path | (Count: 2)\n",
+            encoding="utf-8",
+        )
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp_dir, ignore_errors=True)
+
+    def test_context_scores_all_four_signals_and_reasons(self):
+        manifest = kb_state.build_context_manifest(self.docs_dir, "TASK-020", max_items=10)
+        by_id = {item["id"]: item for item in manifest["items"]}
+        self.assertIn("TASK-010", by_id)
+        self.assertIn("ADR-0038", by_id)
+        # TASK-010: shared-path (+6) + shared-symbol (+4) + shared-tag (+2) = 12
+        self.assertEqual(by_id["TASK-010"]["score"], 12)
+        self.assertIn("shared-path: scripts/kb_release.py", by_id["TASK-010"]["reasons"])
+        self.assertIn("shared-symbol: special_helper", by_id["TASK-010"]["reasons"])
+        self.assertIn("shared-tag: release-notes", by_id["TASK-010"]["reasons"])
+        # ADR-0038: direct-link (+10)
+        self.assertEqual(by_id["ADR-0038"]["score"], 10)
+        self.assertIn("direct-link", by_id["ADR-0038"]["reasons"])
+        # Deterministic ordering: (-score, id)
+        self.assertEqual(manifest["items"][0]["id"], "TASK-010")
+        self.assertEqual(manifest["items"][1]["id"], "ADR-0038")
+
+    def test_context_stop_tags_do_not_inflate_score(self):
+        manifest = kb_state.build_context_manifest(self.docs_dir, "TASK-020", max_items=10)
+        ids = [i["id"] for i in manifest["items"]]
+        self.assertNotIn("TASK-011", ids)
+
+        signals = kb_state._extract_task_signals(
+            "---\nid: TASK-X\n---\n## 2. Files\n* `BUG-\\d+\\s*[:—-]\\s*` `title` `scripts/kb_release.py`\n",
+            "id: TASK-X\n",
+        )
+        self.assertEqual(signals["paths"], {"scripts/kb_release.py"})
+        self.assertNotIn("title", signals["symbols"])
+
+    def test_context_collects_techdebt_and_patterns(self):
+        manifest = kb_state.build_context_manifest(self.docs_dir, "TASK-020", max_items=10)
+        by_id = {i["id"]: i for i in manifest["items"]}
+        self.assertIn("DEBT-007", by_id)
+        self.assertEqual(by_id["DEBT-007"]["type"], "techdebt")
+        self.assertEqual(by_id["DEBT-007"]["score"], 10)  # path (+6) + symbol (+4)
+        self.assertIn("TRG-09", by_id)
+        self.assertEqual(by_id["TRG-09"]["type"], "pattern")
+        self.assertEqual(by_id["TRG-09"]["score"], 4)
+
+    def test_context_max_items_and_missing_task(self):
+        manifest = kb_state.build_context_manifest(self.docs_dir, "TASK-020", max_items=2)
+        self.assertEqual(len(manifest["items"]), 2)
+        self.assertGreaterEqual(manifest["total_matched"], 4)
+        self.assertNotIn("TASK-020", [i["id"] for i in manifest["items"]])
+
+        err = io.StringIO()
+        with patch("sys.stderr", err):
+            self.assertEqual(kb_state.main(["context", "--path", str(self.docs_dir)]), 1)
+        self.assertIn("ERROR:", err.getvalue())
+
+        err2 = io.StringIO()
+        with patch("sys.stderr", err2):
+            self.assertEqual(kb_state.main(["context", "TASK-999", "--path", str(self.docs_dir)]), 1)
+        self.assertIn("not found", err2.getvalue())
+
+        err3 = io.StringIO()
+        with patch("sys.stderr", err3):
+            self.assertEqual(kb_state.main(["context", "TASK-020", "--max-items", "0", "--path", str(self.docs_dir)]), 1)
+
+    def test_context_cli_text_and_json(self):
+        out_txt = io.StringIO()
+        with patch("sys.stdout", out_txt):
+            code = kb_state.main(["context", "TASK-020", "--path", str(self.docs_dir)])
+        self.assertEqual(code, 0)
+        self.assertIn("CONTEXT: TASK-020", out_txt.getvalue())
+        self.assertIn("why:", out_txt.getvalue())
+
+        out_json = io.StringIO()
+        with patch("sys.stdout", out_json):
+            code_j = kb_state.main(["context", "TASK-020", "--path", str(self.docs_dir), "--json"])
+        self.assertEqual(code_j, 0)
+        payload = json.loads(out_json.getvalue())
+        self.assertEqual(payload["target"], "TASK-020")
+        self.assertTrue(len(payload["items"]) >= 2)
+
+
 if __name__ == "__main__":
     unittest.main()

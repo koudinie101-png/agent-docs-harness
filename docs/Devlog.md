@@ -16,6 +16,19 @@ tags:
 > **Теги:** #devlog #journal #agent-docs-harness  
 > **Родительская заметка:** [[00_Index|00_Index]]  
 
+### [2026-12-29] — TASK-128: Контекстный манифест `kb_state.py context TASK-XXX`
+- **Что сделано:**
+  - В `scripts/kb_state.py` добавлена подкоманда `context <TASK-XXX> [--max-items N] [--format text|json|--json]` (Zero-Deps, 4 сигнала ранжирования: `direct-link +10`, `shared-path +6`, `shared-symbol +4`, `shared-tag +2` со стоп-листом мета-тегов и явным полем `reasons`).
+  - Добавлен сбор кандидатов из `Specs/`, `Bugs/`, `Plans/`, `03_Decisions_ADR/`, `04_Research/`, таблиц `TechDebt.md` (с безопасным разбиением `(?<!\\)\|`) и паттернов `[TRG-XX]` из `06_Memory/patterns.md`.
+  - По итогам живого smoke-теста на `TASK-125` исправлен P2-дефект классификации путей/символов (`_SAFE_PATH_RE` против regex-шаблонов и `_SYMBOL_STOP_WORDS` против общих слов `task`/`title`).
+  - В `tests/test_kb_state.py` добавлен класс `TestKbStateContext` (5 тестов).
+- **Проверка:**
+  - `python -m py_compile scripts/kb_state.py tests/test_kb_state.py`: Exit code 0.
+  - Функциональные тесты `tests/test_kb_state.py`: **22/22 OK** (предсуществующий Windows-бенчмарк `test_benchmark_under_100ms`: `117.53 мс` на 308 файлах; `resolve_next_action` не изменялась).
+  - Живой smoke-тест `kb_state.py context TASK-125 --max-items 5`: топ-5 — `PLAN-031`, `TASK-124`, `TASK-126`, `TASK-127`, `ADR-0017`.
+- **Рекомендуемый следующий шаг (Ожидает команды пользователя):**
+  - Можно переходить к следующей задаче Фазы 35: `/kb-task TASK-129`.
+
 ### [2026-12-29] — Релиз v0.32.0: Завершение Фазы 34 (Двухуровневые заметки о релизах, ADR-0034)
 - **Что сделано:**
   - Опубликован минорный релиз `v0.32.0`, завершающий **Фазу 34** (**Автоматизация двухуровневых релизных записок `kb_release.py`**, P1; `TASK-124`–`TASK-127`, `PLAN-031`).

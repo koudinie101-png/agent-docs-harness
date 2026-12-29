@@ -548,6 +548,301 @@ def render_text_status(summary: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+CONTEXT_STOP_TAGS = {
+    "task", "task/spec", "plan", "bug", "adr", "research", "techdebt",
+    "living-spec", "docs-as-code", "feature", "standard", "deep", "micro",
+}
+_PATH_EXT_RE = re.compile(r"\.(?:py|md|ts|tsx|js|jsx|swift|cs|yml|yaml|json|sh|toml|txt|svg|png)$", re.IGNORECASE)
+_SAFE_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+\.[A-Za-z0-9]{1,8}$")
+_STOP_TAG_PREFIX_RE = re.compile(r"^(?:phase[-_]?\d*|wave[-_]?\d*)$", re.IGNORECASE)
+_SYMBOL_STOP_WORDS = {
+    "task", "tasks", "bugs", "plan", "plans", "title", "status", "type", "name",
+    "path", "paths", "file", "files", "text", "json", "yaml", "list", "dict",
+    "none", "null", "true", "false", "done", "open", "pass", "fail", "warn",
+    "error", "info", "docs", "code", "date", "tags", "note", "item", "items",
+    "link", "size", "mode", "main", "self", "test", "tests", "exit", "line",
+}
+
+
+def _is_stop_tag(tag: str) -> bool:
+    t = tag.strip().lower().lstrip("#")
+    return not t or t in CONTEXT_STOP_TAGS or bool(_STOP_TAG_PREFIX_RE.match(t))
+
+
+def _extract_raw_frontmatter(content: str) -> str:
+    if not content.startswith("---"):
+        return ""
+    parts = content.split("---", 2)
+    return parts[1] if len(parts) >= 3 else ""
+
+
+def _extract_list_field(fm: str, field: str) -> List[str]:
+    """Parses inline [a, b] or block (- item) YAML lists for context scoring."""
+    items: List[str] = []
+    m_inline = re.search(rf"^\s*{re.escape(field)}:\s*\[(.*)\]\s*$", fm, re.MULTILINE)
+    if m_inline:
+        for raw in m_inline.group(1).split(","):
+            val = raw.strip().strip("'\"").lstrip("#").strip()
+            if val:
+                items.append(val)
+        return items
+    m_block = re.search(rf"^\s*{re.escape(field)}:\s*\n((?:\s*-\s*[^\n]+\n?)+)", fm, re.MULTILINE)
+    if m_block:
+        for line in m_block.group(1).splitlines():
+            m_item = re.match(r"^\s*-\s*(.+)$", line)
+            if m_item:
+                val = re.sub(r"\s+#.*$", "", m_item.group(1)).strip().strip("'\"").lstrip("#").strip()
+                if val:
+                    items.append(val)
+    return items
+
+
+def _strip_code_fences(text: str) -> str:
+    return re.sub(r"```[\s\S]*?```", "", text)
+
+
+def _extract_section_two(content: str) -> str:
+    body = content.split("---", 2)[2] if content.startswith("---") and len(content.split("---", 2)) >= 3 else content
+    m = re.search(r"^##\s+2\..*$", body, re.MULTILINE)
+    if not m:
+        return ""
+    rest = body[m.end():]
+    m_next = re.search(r"^##\s+", rest, re.MULTILINE)
+    return _strip_code_fences(rest[:m_next.start()] if m_next else rest)
+
+
+def _extract_wikilink_refs(text: str) -> set:
+    refs = set()
+    for m in re.finditer(r"!?\[\[([^\|\]]+)(?:\|[^\]]+)?\]\]", _strip_code_fences(text)):
+        target = m.group(1).strip().replace("\\", "/")
+        if target.startswith(("http://", "https://")):
+            continue
+        clean = target[:-3] if target.endswith(".md") else target
+        refs.add(clean.upper())
+        stem = Path(clean).stem
+        if stem:
+            refs.add(stem.upper())
+            refs.add(_clean_id(stem).upper())
+    return refs
+
+
+def _extract_task_signals(content: str, fm_raw: str) -> Dict[str, Any]:
+    """Extracts 4 deterministic context signals from target task spec."""
+    direct_refs = _extract_wikilink_refs(fm_raw) | _extract_wikilink_refs(content)
+    fm = parse_frontmatter(content)
+    for dep in fm.get("depends_on", []):
+        direct_refs.add(dep.upper())
+
+    sec2 = _extract_section_two(content)
+    paths: set = set()
+    symbols: set = set()
+    for m in re.finditer(r"`([^`\n]+)`", sec2):
+        tok = m.group(1).strip()
+        if not tok or tok.startswith("[") or tok.startswith("#"):
+            continue
+        norm_tok = tok.replace("\\", "/")
+        if _SAFE_PATH_RE.match(norm_tok) and _PATH_EXT_RE.search(norm_tok):
+            paths.add(norm_tok.lstrip("./"))
+            continue
+        if " " in tok or "/" in tok or "\\" in tok:
+            continue
+        sym = re.sub(r"\(.*$", "", tok).strip().strip(".,:;\"'")
+        if len(sym) >= 4 and sym.lower() not in _SYMBOL_STOP_WORDS and re.match(r"^[A-Za-z_][A-Za-z0-9_.]*$", sym):
+            symbols.add(sym)
+            if "." in sym:
+                tail = sym.rsplit(".", 1)[-1]
+                if len(tail) >= 4 and tail.lower() not in _SYMBOL_STOP_WORDS:
+                    symbols.add(tail)
+
+    raw_tags = _extract_list_field(fm_raw, "tags") + _extract_list_field(fm_raw, "component")
+    tags = {t.lower() for t in raw_tags if not _is_stop_tag(t)}
+    return {"direct_refs": direct_refs, "paths": paths, "symbols": symbols, "tags": tags}
+
+
+def _collect_context_candidates(docs_root: Path) -> List[Dict[str, Any]]:
+    """Collects markdown notes, TechDebt rows, and memory patterns as context candidates."""
+    candidates: List[Dict[str, Any]] = []
+    sources = [
+        (docs_root / "02_Tasks" / "Specs", "task", True),
+        (docs_root / "02_Tasks" / "Bugs", "bug", True),
+        (docs_root / "02_Tasks" / "Plans", "plan", False),
+        (docs_root / "03_Decisions_ADR", "adr", False),
+        (docs_root / "04_Research", "research", False),
+    ]
+    for directory, c_type, recursive in sources:
+        if not directory.is_dir():
+            continue
+        files = sorted(directory.rglob("*.md") if recursive else directory.glob("*.md"))
+        for f in files:
+            if f.name.startswith("TEMPLATE_") or "00_Templates" in f.parts:
+                continue
+            try:
+                content = f.read_text(encoding="utf-8")
+            except Exception:
+                continue
+            fm_raw = _extract_raw_frontmatter(content)
+            fm = parse_frontmatter(content)
+            cid = fm.get("id") or f.stem
+            title = fm.get("title") or f.stem
+            raw_tags = _extract_list_field(fm_raw, "tags") + _extract_list_field(fm_raw, "component")
+            tags = {t.lower() for t in raw_tags if not _is_stop_tag(t)}
+            rel_path = _normalize_rel_path(f, docs_root)
+            candidates.append({
+                "id": cid,
+                "type": c_type,
+                "title": title,
+                "path": rel_path,
+                "stem": f.stem,
+                "tags": tags,
+                "text": content.replace("\\", "/"),
+                "path_text": _extract_section_two(content).replace("\\", "/") if c_type in ("task", "bug") else content.replace("\\", "/"),
+            })
+
+    # TechDebt.md rows
+    techdebt_file = docs_root / "02_Tasks" / "TechDebt.md"
+    if techdebt_file.is_file():
+        try:
+            td_rel = _normalize_rel_path(techdebt_file, docs_root)
+            for line in techdebt_file.read_text(encoding="utf-8").splitlines():
+                stripped = line.strip()
+                if not stripped.startswith("|"):
+                    continue
+                inner = stripped[1:-1] if stripped.endswith("|") else stripped[1:]
+                cells = [c.strip().replace(r"\|", "|") for c in re.split(r"(?<!\\)\|", inner)]
+                if len(cells) >= 4 and re.match(r"^DEBT-\d+$", cells[0], re.IGNORECASE):
+                    candidates.append({
+                        "id": cells[0].upper(),
+                        "type": "techdebt",
+                        "title": cells[3],
+                        "path": td_rel,
+                        "stem": cells[0].upper(),
+                        "tags": {"debt"},
+                        "text": stripped.replace("\\", "/"),
+                        "path_text": cells[2].replace("\\", "/") + " " + cells[3].replace("\\", "/"),
+                    })
+        except Exception:
+            pass
+
+    # Procedural memory patterns
+    patterns_file = docs_root / "06_Memory" / "patterns.md"
+    if patterns_file.is_file():
+        try:
+            pat_rel = _normalize_rel_path(patterns_file, docs_root)
+            for line in patterns_file.read_text(encoding="utf-8").splitlines():
+                m = re.match(r"^-\s*\[(TRG-\d+)\]\s*(.+)$", line.strip())
+                if m:
+                    pat_id = m.group(1).upper()
+                    body = m.group(2).strip()
+                    title = body.split("|", 1)[0].strip()
+                    candidates.append({
+                        "id": pat_id,
+                        "type": "pattern",
+                        "title": title,
+                        "path": pat_rel,
+                        "stem": pat_id,
+                        "tags": set(),
+                        "text": line.replace("\\", "/"),
+                        "path_text": line.replace("\\", "/"),
+                    })
+        except Exception:
+            pass
+
+    return candidates
+
+
+def build_context_manifest(docs_root: Path, task_id: str, max_items: int = 10) -> Dict[str, Any]:
+    """Builds a deterministic, ranked context manifest for a single task or bug."""
+    norm_target = _clean_id(task_id).upper()
+    tasks, bugs = scan_tasks_and_bugs(docs_root)
+    target_entry = None
+    for pool in (tasks, bugs):
+        for tid, entry in pool.items():
+            if tid.upper() == norm_target:
+                target_entry = entry
+                break
+        if target_entry:
+            break
+    if target_entry is None:
+        raise KeyError(f"Task '{task_id}' not found.")
+
+    target_id = target_entry["id"]
+    content = Path(target_entry["file_path"]).read_text(encoding="utf-8")
+    fm_raw = _extract_raw_frontmatter(content)
+    signals = _extract_task_signals(content, fm_raw)
+    candidates = _collect_context_candidates(docs_root)
+
+    scored: List[Dict[str, Any]] = []
+    for cand in candidates:
+        if cand["id"].upper() == target_id.upper():
+            continue
+        score = 0
+        reasons: List[str] = []
+
+        # 1. Direct link (+10)
+        cand_keys = {cand["id"].upper(), cand["stem"].upper()}
+        path_no_ext = cand["path"][:-3].upper() if cand["path"].endswith(".md") else cand["path"].upper()
+        cand_keys.add(path_no_ext)
+        if cand_keys & signals["direct_refs"]:
+            score += 10
+            reasons.append("direct-link")
+
+        # 2. Shared path (+6 each)
+        path_hay = cand["path_text"]
+        for p in sorted(signals["paths"]):
+            if "/" in p:
+                matched = (p in path_hay) or (Path(p).name in path_hay and "/" not in Path(p).name and Path(p).name in cand["path_text"])
+            else:
+                matched = bool(re.search(rf"(?<![A-Za-z0-9_./-]){re.escape(p)}(?![A-Za-z0-9_./-])", path_hay))
+            if matched:
+                score += 6
+                reasons.append(f"shared-path: {p}")
+
+        # 3. Shared symbol (+4 each)
+        for sym in sorted(signals["symbols"]):
+            if re.search(rf"\b{re.escape(sym)}\b", cand["text"]):
+                score += 4
+                reasons.append(f"shared-symbol: {sym}")
+
+        # 4. Shared filtered tag/component (+2 each)
+        for t in sorted(signals["tags"] & cand["tags"]):
+            score += 2
+            reasons.append(f"shared-tag: {t}")
+
+        if score > 0:
+            scored.append({
+                "id": cand["id"],
+                "type": cand["type"],
+                "title": cand["title"],
+                "path": cand["path"],
+                "score": score,
+                "reasons": reasons,
+            })
+
+    scored.sort(key=lambda x: (-x["score"], x["id"]))
+    return {
+        "target": target_id,
+        "title": target_entry.get("title", target_id),
+        "max_items": max_items,
+        "total_matched": len(scored),
+        "items": scored[:max_items],
+    }
+
+
+def render_text_context(manifest: Dict[str, Any]) -> str:
+    """Formats context manifest as compact single-line-per-item text."""
+    lines = [
+        f"CONTEXT: {manifest['target']} — {manifest['title']} "
+        f"(showing {len(manifest['items'])} of {manifest['total_matched']})"
+    ]
+    if not manifest["items"]:
+        lines.append("  (No related items found.)")
+        return "\n".join(lines)
+    for item in manifest["items"]:
+        why = ", ".join(item["reasons"][:3])
+        lines.append(f"  • [{item['score']}] {item['id']} ({item['type']}) — {item['title']} | why: {why}")
+    return "\n".join(lines)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     """CLI Entry point for kb_state."""
     parser = argparse.ArgumentParser(
@@ -558,8 +853,20 @@ def main(argv: Optional[List[str]] = None) -> int:
         "command",
         nargs="?",
         default="next",
-        choices=["next", "status"],
-        help="Navigation command: 'next' (single next action) or 'status' (project overview). Default: next",
+        choices=["next", "status", "context"],
+        help="Navigation command: 'next', 'status', or 'context'. Default: next",
+    )
+    parser.add_argument(
+        "target",
+        nargs="?",
+        default=None,
+        help="Target TASK-XXX / BUG-XXX ID (required for 'context')",
+    )
+    parser.add_argument(
+        "--max-items",
+        type=int,
+        default=10,
+        help="Maximum items returned by 'context' (default: 10)",
     )
     parser.add_argument(
         "--path",
@@ -602,6 +909,24 @@ def main(argv: Optional[List[str]] = None) -> int:
             sys.stdout.write(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
         else:
             sys.stdout.write(render_text_status(summary) + "\n")
+        return 0
+
+    elif args.command == "context":
+        if not args.target:
+            sys.stderr.write("ERROR: Task ID is required for 'context' command.\n")
+            return 1
+        if args.max_items < 1:
+            sys.stderr.write("ERROR: --max-items must be >= 1.\n")
+            return 1
+        try:
+            manifest = build_context_manifest(docs_root, args.target, max_items=args.max_items)
+        except KeyError as e:
+            sys.stderr.write(f"ERROR: {e.args[0]}\n")
+            return 1
+        if output_format == "json":
+            sys.stdout.write(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+        else:
+            sys.stdout.write(render_text_context(manifest) + "\n")
         return 0
 
     return 0
