@@ -16,6 +16,17 @@ tags:
 > **Теги:** #devlog #journal #agent-docs-harness  
 > **Родительская заметка:** [[00_Index|00_Index]]  
 
+### [2026-12-29] — TASK-129: Opt-in Resumable State (`next_action` / `## Current State`)
+- **Что сделано:**
+  - В `scripts/kb_state.py` добавлена функция `extract_next_action()`, вызываемая только для выбранной `in-progress` задачи (приоритет: YAML frontmatter `next_action`, затем секция `## Current State` / `## Текущее состояние` с маскированием кодовых блоков и HTML-комментариев).
+  - `resolve_next_action()` добавляет `target.next_action` только если поле непустое; `render_text_next()` печатает строку `• Следующий шаг: ...`. При отсутствии поля вывод байт-в-байт прежний.
+  - В `tests/test_kb_state.py` добавлен класс `TestKbStateResumableState` (3 теста).
+- **Проверка:**
+  - `python -m py_compile scripts/kb_state.py tests/test_kb_state.py`: Exit code 0.
+  - `python -m unittest tests.test_kb_state.TestKbStateResumableState ...`: **19/19 OK** (0.53s).
+- **Рекомендуемый следующий шаг (Ожидает команды пользователя):**
+  - Можно переходить к следующей задаче Фазы 35: `/kb-task TASK-130`.
+
 ### [2026-12-29] — TASK-128: Контекстный манифест `kb_state.py context TASK-XXX`
 - **Что сделано:**
   - В `scripts/kb_state.py` добавлена подкоманда `context <TASK-XXX> [--max-items N] [--format text|json|--json]` (Zero-Deps, 4 сигнала ранжирования: `direct-link +10`, `shared-path +6`, `shared-symbol +4`, `shared-tag +2` со стоп-листом мета-тегов и явным полем `reasons`).

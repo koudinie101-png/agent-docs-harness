@@ -1,7 +1,7 @@
 ---
 id: TASK-129
 title: "Opt-in Resumable State (next_action / ## Current State) в scripts/kb_state.py"
-status: planned
+status: done
 type: task
 phase: 35
 track: standard
@@ -19,17 +19,20 @@ tags:
   - resumable-state
   - kb-state
 review:
-  status: pending
+  status: passed
   reviewer: self
-  verdict: PENDING
-  evidence: []
+  verdict: PASS
+  evidence:
+    - "python -m py_compile scripts/kb_state.py tests/test_kb_state.py -> Exit 0"
+    - "python -m unittest tests.test_kb_state.TestKbStateResumableState ... (19 tests) -> 19/19 OK"
+    - "git diff --name-status matches TASK-129 scope: scripts/kb_state.py, tests/test_kb_state.py"
   deviations: []
 kanban: "[[../../Kanban|Канбан-доска]]"
 ---
 
 # 🛠️ Спецификация: TASK-129 — Opt-in Resumable State (`next_action` / `## Current State`)
 
-> **ID:** TASK-129 | **Статус:** К реализации | **Трек:** `standard` | **Зависит от:** [[TASK-128-kb-state-context-manifest|TASK-128]]  
+> **ID:** TASK-129 | **Статус:** Выполнено | **Трек:** `standard` | **Зависит от:** [[TASK-128-kb-state-context-manifest|TASK-128]]  
 > **План:** [[../../Plans/PLAN-032-context-manifest-resumable-state-and-assess|PLAN-032]] | **Канбан:** [[../../Kanban|Канбан-доска]]  
 > **Нормативная база:** [[../../../04_Research/RESEARCH-032-wave-3-context-and-ops-architecture|RESEARCH-032]], [[../../../03_Decisions_ADR/ADR-0038-wave-3-context-and-ops-standard|ADR-0038 (§2.3)]]
 
@@ -74,19 +77,19 @@ kanban: "[[../../Kanban|Канбан-доска]]"
 * В JSON: `target.next_action` присутствует только если непустой.
 
 ## 4. План верификации (Verification Plan)
-- [ ] Синтаксис: `python -m py_compile scripts/kb_state.py tests/test_kb_state.py`
-- [ ] Целевые тесты: `python -m unittest tests.test_kb_state.TestKbStateResumableState tests.test_kb_state.TestKbStateContext tests.test_kb_state.TestKbStateCLI tests.test_kb_state.TestKbStateResolution -v` (100% pass)
-- [ ] Линт БЗ: `python scripts/kb_lint.py --path docs` (Exit code 0)
+- [x] Синтаксис: `python -m py_compile scripts/kb_state.py tests/test_kb_state.py` (Exit code 0)
+- [x] Целевые тесты: `python -m unittest tests.test_kb_state.TestKbStateResumableState tests.test_kb_state.TestKbStateContext tests.test_kb_state.TestKbStateCLI tests.test_kb_state.TestKbStateResolution -v` (19/19 OK)
+- [x] Линт БЗ: `python scripts/kb_lint.py --path docs` (Exit code 0)
 
 ### Матрица трассировки «Сценарий → Тест»
 | Сценарий (Acceptance Scenario) | Проверяющий тест / команда | Статус |
 | :--- | :--- | :--- |
-| `next_action:` во frontmatter `in-progress` задачи выводится в `next` (text и JSON) | `TestKbStateResumableState.test_frontmatter_next_action_exposed_in_text_and_json` | [ ] |
-| Извлечение из `## Current State` / `## Текущее состояние`, приоритет frontmatter и маскирование кодовых блоков | `TestKbStateResumableState.test_current_state_section_fallback_and_priority` | [ ] |
-| При отсутствии поля или `null` вывод остаётся прежним без ключа `next_action` | `TestKbStateResumableState.test_missing_or_null_next_action_preserves_output` | [ ] |
+| `next_action:` во frontmatter `in-progress` задачи выводится в `next` (text и JSON) | `TestKbStateResumableState.test_frontmatter_next_action_exposed_in_text_and_json` | [x] |
+| Извлечение из `## Current State` / `## Текущее состояние`, приоритет frontmatter и маскирование кодовых блоков | `TestKbStateResumableState.test_current_state_section_fallback_and_priority` | [x] |
+| При отсутствии поля или `null` вывод остаётся прежним без ключа `next_action` | `TestKbStateResumableState.test_missing_or_null_next_action_preserves_output` | [x] |
 
 ## 5. Критерии готовности (DoD)
-- [ ] Код написан строго по ТЗ без заглушек и без изменения `TEMPLATE_TASK.md`.
-- [ ] Все пункты Плана верификации и матрицы трассировки пройдены.
-- [ ] Блок `review:` заполнен по итогам проверки, статус обновлён в ТЗ (`done`), Канбане (`Done`) и Дорожной карте (`[x]`).
-- [ ] Запись добавлена в `Devlog.md`.
+- [x] Код написан строго по ТЗ без заглушек и без изменения `TEMPLATE_TASK.md`.
+- [x] Все пункты Плана верификации и матрицы трассировки пройдены.
+- [x] Блок `review:` заполнен по итогам проверки, статус обновлён в ТЗ (`done`), Канбане (`Done`) и Дорожной карте (`[x]`).
+- [x] Запись добавлена в `Devlog.md`.

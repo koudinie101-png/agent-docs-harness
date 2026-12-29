@@ -429,5 +429,57 @@ class TestKbStateContext(unittest.TestCase):
         self.assertTrue(len(payload["items"]) >= 2)
 
 
+class TestKbStateResumableState(unittest.TestCase):
+    def setUp(self):
+        self.tmp_dir = Path(tempfile.mkdtemp())
+        self.docs_dir = self.tmp_dir / "docs"
+        self.specs_dir = self.docs_dir / "02_Tasks" / "Specs" / "35_Phase"
+        self.specs_dir.mkdir(parents=True, exist_ok=True)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp_dir, ignore_errors=True)
+
+    def test_frontmatter_next_action_exposed_in_text_and_json(self):
+        (self.specs_dir / "TASK-201-wip.md").write_text(
+            "---\nid: TASK-201\ntitle: Long Migration\nstatus: in-progress\ntype: task\nphase: 35\n"
+            "next_action: \"Перезапустить тест миграции\"\n---\n# TASK-201\n",
+            encoding="utf-8",
+        )
+        res = kb_state.resolve_next_action(self.docs_dir)
+        self.assertEqual(res["target"]["next_action"], "Перезапустить тест миграции")
+        text_out = kb_state.render_text_next(res)
+        self.assertIn("• Следующий шаг: Перезапустить тест миграции", text_out)
+
+    def test_current_state_section_fallback_and_priority(self):
+        task_ru = self.specs_dir / "TASK-202-ru.md"
+        task_ru.write_text(
+            "---\nid: TASK-202\ntitle: Ru Task\nstatus: in-progress\ntype: task\nphase: 35\n---\n\n"
+            "## Текущее состояние\n"
+            "```yaml\nnext_action: ignore inside code fence\n```\n"
+            "- **next_action**: Проверить API ответ\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(kb_state.extract_next_action(task_ru), "Проверить API ответ")
+
+        task_prio = self.specs_dir / "TASK-203-prio.md"
+        task_prio.write_text(
+            "---\nid: TASK-203\ntitle: Prio\nstatus: in-progress\ntype: task\nphase: 35\n"
+            "next_action: \"From frontmatter\"\n---\n\n"
+            "## Current State\n- next_action: From section\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(kb_state.extract_next_action(task_prio), "From frontmatter")
+
+    def test_missing_or_null_next_action_preserves_output(self):
+        (self.specs_dir / "TASK-204-plain.md").write_text(
+            "---\nid: TASK-204\ntitle: Plain Task\nstatus: in-progress\ntype: task\nphase: 35\n"
+            "next_action: null\n---\n# Plain\n",
+            encoding="utf-8",
+        )
+        res = kb_state.resolve_next_action(self.docs_dir)
+        self.assertNotIn("next_action", res["target"])
+        self.assertNotIn("Следующий шаг", kb_state.render_text_next(res))
+
+
 if __name__ == "__main__":
     unittest.main()

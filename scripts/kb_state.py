@@ -257,6 +257,42 @@ def is_task_ready(
     return len(missing) == 0, missing
 
 
+def extract_next_action(file_path: Path) -> str:
+    """Extracts optional next_action from YAML frontmatter or ## Current State section."""
+    try:
+        content = Path(file_path).read_text(encoding="utf-8")
+    except Exception:
+        return ""
+
+    # Priority 1: YAML frontmatter next_action
+    fm = _extract_raw_frontmatter(content)
+    if fm:
+        m_fm = re.search(r"^next_action:\s*(.+)$", fm, re.MULTILINE)
+        if m_fm:
+            val = re.sub(r"\s+#.*$", "", m_fm.group(1)).strip().strip("'\"")
+            if val.lower() not in ("", "null", "none", "~"):
+                return val
+
+    # Priority 2: ## Current State / ## Текущее состояние section
+    body = content.split("---", 2)[2] if content.startswith("---") and len(content.split("---", 2)) >= 3 else content
+    m_sec = re.search(r"^##\s+(?:Current State|Текущее состояние)\b.*$", body, re.MULTILINE | re.IGNORECASE)
+    if not m_sec:
+        return ""
+    rest = body[m_sec.end():]
+    m_next = re.search(r"^##\s+", rest, re.MULTILINE)
+    section = rest[:m_next.start()] if m_next else rest
+    section = _strip_code_fences(section)
+    section = re.sub(r"<!--[\s\S]*?-->", "", section)
+
+    for line in section.splitlines():
+        m_act = re.match(r"^\s*(?:-\s*)?(?:\*\*)?next_action(?:\*\*)?:\s*(.+)$", line, re.IGNORECASE)
+        if m_act:
+            val = m_act.group(1).strip().strip("'\"")
+            if val.lower() not in ("", "null", "none", "~"):
+                return val
+    return ""
+
+
 def resolve_next_action(docs_root: Path) -> Dict[str, Any]:
     """
     Deterministically computes the single next action according to ADR-0035:
@@ -289,16 +325,20 @@ def resolve_next_action(docs_root: Path) -> Dict[str, Any]:
     if in_progress_tasks:
         in_progress_tasks.sort(key=_sort_key)
         top = in_progress_tasks[0]
+        target_payload: Dict[str, Any] = {
+            "id": top["id"],
+            "title": top["title"],
+            "path": top["rel_path"],
+            "command": f"/kb-implement {top['id']}",
+            "phase": top.get("phase"),
+        }
+        next_act = extract_next_action(top["file_path"])
+        if next_act:
+            target_payload["next_action"] = next_act
         return {
             "status": "in-progress",
             "action": "continue_task",
-            "target": {
-                "id": top["id"],
-                "title": top["title"],
-                "path": top["rel_path"],
-                "command": f"/kb-implement {top['id']}",
-                "phase": top.get("phase"),
-            },
+            "target": target_payload,
             "blocked_by": [],
             "message": f"Текущая задача в работе: {top['id']} — {top['title']}. Продолжите выполнение: /kb-implement {top['id']}",
         }
@@ -471,6 +511,8 @@ def render_text_next(action_data: Dict[str, Any]) -> str:
     if status == "in-progress" and target:
         lines.append("⏳ ТЕКУЩАЯ ЗАДАЧА В РАБОТЕ:")
         lines.append(f"  • {target['id']}: {target['title']}" + (f" (Фаза {target['phase']})" if target.get('phase') else ""))
+        if target.get("next_action"):
+            lines.append(f"  • Следующий шаг: {target['next_action']}")
         lines.append(f"  ▶ Продолжить: {target['command']}")
     elif status == "blocked_by_bug" and target:
         lines.append("🚨 КРИТИЧЕСКИЙ БЛОКЕР РЕЛИЗА:")

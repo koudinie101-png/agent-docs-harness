@@ -16,9 +16,9 @@ kanban-plugin: basic
 
 ## ⏳ В работе (In Progress)
 
-- [ ] [[Specs/35_ContextAndAssess/TASK-129-opt-in-resumable-state|TASK-129]]: Opt-in Resumable State (`next_action` / `## Current State`) в `scripts/kb_state.py` #task #phase35 #wave-3 #resumable-state
-
 ## ✅ Готово (Done)
+
+- [x] [[Specs/35_ContextAndAssess/TASK-129-opt-in-resumable-state|TASK-129]]: Opt-in Resumable State (`next_action` / `## Current State`) в `scripts/kb_state.py` (2026-12-29) #task #phase35 #wave-3 #resumable-state
 
 - [x] [[Specs/35_ContextAndAssess/TASK-128-kb-state-context-manifest|TASK-128]]: Контекстный манифест `kb_state.py context TASK-XXX` (4 сигнала, `reasons`, `--max-items`, `--json`) (2026-12-29) #task #phase35 #wave-3 #context-manifest
 
