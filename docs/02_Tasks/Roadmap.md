@@ -448,6 +448,18 @@ tags:
 
 ---
 
+## Фаза 35: Контекстный манифест, opt-in resumable state и assess `go/clarify/kill` (P2) — ⏳ В планировании
+**Цель:** Добавить детерминированный подбор контекста для задач (`kb_state.py context TASK-XXX`), необязательный `next_action` / `## Current State` для продолжения длинных задач и типизированный вердикт `go / clarify / kill` в `/kb-research` без новых обязательных гейтов и без внешних зависимостей.  
+**Первоисточник плана:** [[Plans/PLAN-032-context-manifest-resumable-state-and-assess|PLAN-032]]  
+**Нормативная база:** [[../04_Research/RESEARCH-032-wave-3-context-and-ops-architecture|RESEARCH-032]], [[../03_Decisions_ADR/ADR-0038-wave-3-context-and-ops-standard|ADR-0038]], [[../03_Decisions_ADR/ADR-0001-zero-dependencies-python-stdlib|ADR-0001]]
+
+- [ ] `TASK-128`: Контекстный манифест `kb_state.py context TASK-XXX` (4 сигнала скоринга, стоп-лист тегов, `reasons`, `--max-items`, `--format text|json`) и unit-тесты.
+- [ ] `TASK-129`: Opt-in Resumable State в `scripts/kb_state.py` (`next_action` / `## Current State` → вывод в `kb_state.py next`) и unit-тесты.
+- [ ] `TASK-130`: `Assess: go / clarify / kill` в обеих копиях `TEMPLATE_RESEARCH.md` и 3-путевая маршрутизация в `.agents/skills/kb-research/SKILL.md`.
+- [ ] `TASK-131`: Интеграция в `/kb-implement` и `Onboarding.md`, Living Spec (`SPEC.md`, `README.md`), пересборка `install.py` и E2E-тесты.
+
+---
+
 ## 🔮 Перспективные направления (Future Horizons / Icebox)
 *Идеи и гипотезы, находящиеся на стадии осмысления. Номер фазы и декомпозиция на задачи присваиваются при взятии в активную проработку через Режим 1 (`/kb-plan`).*
 <!-- 💡 При появлении новой идеи не вносите сырые пункты вручную! Запустите '/kb-research <идея>', чтобы агент исследовал жизнеспособность, риски и ценность идеи (Режим 0: Discovery), оформил RESEARCH/ADR и автоматически занес валидированную инициативу в Icebox либо отклонил её. -->
@@ -462,10 +474,10 @@ tags:
 ### 🌊 Волна 3 — Context & Ops (P2)
 > **Исследование архитектуры:** [[../04_Research/RESEARCH-032-wave-3-context-and-ops-architecture|RESEARCH-032: Архитектура Волны 3]] | **Стандарт:** [[../03_Decisions_ADR/ADR-0038-wave-3-context-and-ops-standard|ADR-0038: Стандарт Context & Ops]] (`verdict: go`)
 
-* 💡 **[P2] Контекстный манифест (`kb_state context TASK-XXX`):** 🔬 валидирован (`RESEARCH-032`, `ADR-0038`); релевантные ADR/research/patterns/techdebt/prior tasks по 4 сигналам (ссылки, пути, символы, отфильтрованные теги), `reasons` («почему включено»), `--max-items` и `--json`.
+* 💡 **[P2] Контекстный манифест (`kb_state context TASK-XXX`):** промоутирован в Фазу 35 — [[Plans/PLAN-032-context-manifest-resumable-state-and-assess|PLAN-032]]; 4 сигнала скоринга (ссылки, пути, символы, отфильтрованные теги), `reasons` («почему включено»), `--max-items` и `--json`.
 * 💡 **[P2] `doctor` и upgrade diff:** 🔬 валидирован (`RESEARCH-032`, `ADR-0038`); `HARNESS_VERSION` + `.agent-docs-harness.json` manifest, `install.py --doctor [--json]` (отдельно от `--report`), `plan_update()` и `--update --dry-run` (diff + inventory).
-* 💡 **[P2] Resumable state:** 🔬 валидирован (`RESEARCH-032`, `ADR-0038`); **opt-in** `next_action` и опциональная `## Current State` для `deep`/длинных задач + вывод в `kb_state.py next` (без нового обязательного `KB-XXX`).
-* 💡 **[P2] Assess go/clarify/kill в `/kb-research`:** 🔬 валидирован (`RESEARCH-032`, `ADR-0038`); поле `verdict: go | clarify | kill` в обеих копиях `TEMPLATE_RESEARCH.md` и 3-путевая маршрутизация в `/kb-research` (без ретро-правок старых заметок).
+* 💡 **[P2] Resumable state:** промоутирован в Фазу 35 — [[Plans/PLAN-032-context-manifest-resumable-state-and-assess|PLAN-032]]; **opt-in** `next_action` и опциональная `## Current State` для `deep`/длинных задач + вывод в `kb_state.py next` (без нового обязательного `KB-XXX`).
+* 💡 **[P2] Assess go/clarify/kill в `/kb-research`:** промоутирован в Фазу 35 — [[Plans/PLAN-032-context-manifest-resumable-state-and-assess|PLAN-032]]; поле `verdict: go | clarify | kill` в обеих копиях `TEMPLATE_RESEARCH.md` и 3-путевая маршрутизация в `/kb-research` (без ретро-правок старых заметок).
 
 ### 💡 Прочие идеи (без изменения приоритета)
 
